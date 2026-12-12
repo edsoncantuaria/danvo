@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Lexend Variable", Lexend, system-ui, sans-serif;
+  background: #270B38;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font-family: inherit; }
+:focus-visible { outline: 2px solid #FF7A9E; outline-offset: 2px; }
+@media print {
+  body { background: #fff; }
+  @page { margin: 12mm; }
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe35261211222333000181550010000010421381204576" versao="4.00">
+      <ide>
+        <cUF>35</cUF><cNF>38120457</cNF><natOp>Venda de mercadoria</natOp><mod>55</mod><serie>1</serie>
+        <nNF>1042</nNF><dhEmi>2026-12-08T10:24:00-03:00</dhEmi><dhSaiEnt>2026-12-08T10:24:00-03:00</dhSaiEnt><tpNF>1</tpNF>
+        <idDest>1</idDest><cMunFG>3550308</cMunFG><tpImp>1</tpImp><tpEmis>1</tpEmis>
+        <cDV>6</cDV><tpAmb>2</tpAmb><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres>
+        <procEmi>0</procEmi><verProc>kevlo-fixture-1.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ><xNome>Distribuidora Horizonte Fictícia LTDA</xNome><xFant>Horizonte</xFant>
+        <enderEmit><xLgr>Rua das Palmeiras</xLgr><nro>1200</nro><xBairro>Centro</xBairro>
+        <cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>01001000</CEP><cPais>1058</cPais><xPais>Brasil</xPais><fone>1133334444</fone></enderEmit>
+        <IE>110042490114</IE><CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>44555666000199</CNPJ><xNome>Mercado Central Exemplo ME</xNome>
+        <enderDest><xLgr>Av. Paulista</xLgr><nro>900</nro><xBairro>Bela Vista</xBairro>
+        <cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>04538133</CEP><cPais>1058</cPais><xPais>Brasil</xPais></enderDest>
+        <indIEDest>1</indIEDest><IE>123456789110</IE><email>contato@exemplo-ficticio.com.br</email>
+      </dest>
+    <det nItem="1">
+      <prod>
+        <cProd>SKU-001</cProd><cEAN>SEM GTIN</cEAN><xProd>Caixa organizadora 30L tampa violeta</xProd>
+        <NCM>39249000</NCM><CFOP>5102</CFOP><uCom>UN</uCom>
+        <qCom>40.0000</qCom><vUnCom>32.50</vUnCom>
+        <vProd>1300.00</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>UN</uTrib>
+        <qTrib>40.0000</qTrib><vUnTrib>32.50</vUnTrib><indTot>1</indTot>
+      </prod>
+      <imposto>
+        <vTotTrib>419.25</vTotTrib>
+        <ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>1300.00</vBC><pICMS>18.00</pICMS><vICMS>234.00</vICMS></ICMS00></ICMS>
+        <IPI><cEnq>999</cEnq><IPITrib><CST>50</CST><vBC>1300.00</vBC><pIPI>5.00</pIPI><vIPI>65.00</vIPI></IPITrib></IPI>
+        <PIS><PISAliq><CST>01</CST><vBC>1300.00</vBC><pPIS>1.65</pPIS><vPIS>21.45</vPIS></PISAliq></PIS>
+        <COFINS><COFINSAliq><CST>01</CST><vBC>1300.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>98.80</vCOFINS></COFINSAliq></COFINS>
+      </imposto>
+    </det>
+    <det nItem="2">
+      <prod>
+        <cProd>SKU-002</cProd><cEAN>SEM GTIN</cEAN><xProd>Etiqueta adesiva rolo 1000 un</xProd>
+        <NCM>48211000</NCM><CFOP>5102</CFOP><uCom>CX</uCom>
+        <qCom>12.0000</qCom><vUnCom>48.90</vUnCom>
+        <vProd>586.80</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>CX</uTrib>
+        <qTrib>12.0000</qTrib><vUnTrib>48.90</vUnTrib><indTot>1</indTot>
+      </prod>
+      <imposto>
+        <vTotTrib>159.90</vTotTrib>
+        <ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>586.80</vBC><pICMS>18.00</pICMS><vICMS>105.62</vICMS></ICMS00></ICMS>
+        <IPI><cEnq>999</cEnq><IPITrib><CST>50</CST><vBC>586.80</vBC><pIPI>0.00</pIPI><vIPI>0.00</vIPI></IPITrib></IPI>
+        <PIS><PISAliq><CST>01</CST><vBC>586.80</vBC><pPIS>1.65</pPIS><vPIS>9.68</vPIS></PISAliq></PIS>
+        <COFINS><COFINSAliq><CST>01</CST><vBC>586.80</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>44.60</vCOFINS></COFINSAliq></COFINS>
+      </imposto>
+    </det>
+    <det nItem="3">
+      <prod>
+        <cProd>SKU-003</cProd><cEAN>SEM GTIN</cEAN><xProd>Fita de arquear 12mm rolo 1000m</xProd>
+        <NCM>39202019</NCM><CFOP>5101</CFOP><uCom>UN</uCom>
+        <qCom>8.0000</qCom><vUnCom>74.25</vUnCom>
+        <vProd>594.00</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>UN</uTrib>
+        <qTrib>8.0000</qTrib><vUnTrib>74.25</vUnTrib><indTot>1</indTot>
+      </prod>
+      <imposto>
+        <vTotTrib>161.87</vTotTrib>
+        <ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>594.00</vBC><pICMS>18.00</pICMS><vICMS>106.92</vICMS></ICMS00></ICMS>
+        <IPI><cEnq>999</cEnq><IPITrib><CST>50</CST><vBC>594.00</vBC><pIPI>0.00</pIPI><vIPI>0.00</vIPI></IPITrib></IPI>
+        <PIS><PISAliq><CST>01</CST><vBC>594.00</vBC><pPIS>1.65</pPIS><vPIS>9.80</vPIS></PISAliq></PIS>
+        <COFINS><COFINSAliq><CST>01</CST><vBC>594.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>45.14</vCOFINS></COFINSAliq></COFINS>
+      </imposto>
+    </det>
+      <total><ICMSTot>
+        <vBC>2480.80</vBC><vICMS>446.54</vICMS><vICMSDeson>0.00</vICMSDeson>
+        <vFCP>0.00</vFCP><vBCST>0.00</vBCST><vST>0.00</vST><vFCPST>0.00</vFCPST><vFCPSTRet>0.00</vFCPSTRet>
+        <vProd>2480.80</vProd><vFrete>180.00</vFrete><vSeg>0.00</vSeg><vDesc>50.00</vDesc>
+        <vII>0.00</vII><vIPI>65.00</vIPI><vIPIDevol>0.00</vIPIDevol>
+        <vPIS>40.93</vPIS><vCOFINS>188.54</vCOFINS><vOutro>0.00</vOutro>
+        <vNF>2675.80</vNF><vTotTrib>741.02</vTotTrib>
+      </ICMSTot></total>
+      <transp><modFrete>0</modFrete>
+        <transporta><CNPJ>11222333000181</CNPJ><xNome>Transportes Exemplo Fictício LTDA</xNome><IE>110042490114</IE></transporta>
+        <veicTransp><placa>ABC1D23</placa><UF>SP</UF></veicTransp>
+        <vol><qVol>3</qVol><esp>CAIXA</esp><pesoL>42.500</pesoL><pesoB>45.000</pesoB></vol>
+      </transp>
+      <cobr><fat><nFat>1042</nFat><vOrig>2675.80</vOrig><vLiq>2675.80</vLiq></fat><dup><nDup>001</nDup><dVenc>2027-01-07</dVenc><vDup>1337.90</vDup></dup><dup><nDup>002</nDup><dVenc>2027-02-06</dVenc><vDup>1337.90</vDup></dup></cobr>
+      <pag><detPag><indPag>1</indPag><tPag>15</tPag><vPag>2675.80</vPag></detPag></pag>
+      <infAdic><infCpl>Documento fictício gerado para testes do Kevlo. Sem valor fiscal.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+    <infProt><tpAmb>2</tpAmb><verAplic>SVRS20261201</verAplic><chNFe>35261211222333000181550010000010421381204576</chNFe>
+    <dhRecbto>2026-12-08T10:24:00-03:00</dhRecbto><nProt>135261200104201</nProt><digVal>Zm9vYmFyZmljdGljaW8=</digVal>
+    <cStat>100</cStat><xMotivo>Autorizado o uso da NF-e</xMotivo></infProt>
+  </protNFe>
+</nfeProc>

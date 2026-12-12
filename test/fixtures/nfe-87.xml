@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe35261277888999000122550010000000871902174637" versao="4.00">
+      <ide>
+        <cUF>35</cUF><cNF>90217463</cNF><natOp>Venda de mercadoria</natOp><mod>55</mod><serie>1</serie>
+        <nNF>87</nNF><dhEmi>2026-12-09T15:02:00-03:00</dhEmi><dhSaiEnt>2026-12-09T15:02:00-03:00</dhSaiEnt><tpNF>1</tpNF>
+        <idDest>1</idDest><cMunFG>3550308</cMunFG><tpImp>1</tpImp><tpEmis>1</tpEmis>
+        <cDV>7</cDV><tpAmb>2</tpAmb><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres>
+        <procEmi>0</procEmi><verProc>kevlo-fixture-1.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>77888999000122</CNPJ><xNome>Papelaria Vetor Fictícia EIRELI</xNome><xFant>Vetor</xFant>
+        <enderEmit><xLgr>Rua do Comércio</xLgr><nro>45</nro><xBairro>Sé</xBairro>
+        <cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>01001000</CEP><cPais>1058</cPais><xPais>Brasil</xPais><fone>1133334444</fone></enderEmit>
+        <IE>110042490114</IE><CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>44555666000199</CNPJ><xNome>Mercado Central Exemplo ME</xNome>
+        <enderDest><xLgr>Av. Paulista</xLgr><nro>900</nro><xBairro>Bela Vista</xBairro>
+        <cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>04538133</CEP><cPais>1058</cPais><xPais>Brasil</xPais></enderDest>
+        <indIEDest>1</indIEDest><IE>123456789110</IE><email>contato@exemplo-ficticio.com.br</email>
+      </dest>
+    <det nItem="1">
+      <prod>
+        <cProd>PAP-110</cProd><cEAN>SEM GTIN</cEAN><xProd>Papel sulfite A4 75g resma 500 folhas</xProd>
+        <NCM>48025610</NCM><CFOP>5102</CFOP><uCom>CX</uCom>
+        <qCom>20.0000</qCom><vUnCom>118.40</vUnCom>
+        <vProd>2368.00</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>CX</uTrib>
+        <qTrib>20.0000</qTrib><vUnTrib>118.40</vUnTrib><indTot>1</indTot>
+      </prod>
+      <imposto>
+        <vTotTrib>645.28</vTotTrib>
+        <ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>2368.00</vBC><pICMS>18.00</pICMS><vICMS>426.24</vICMS></ICMS00></ICMS>
+        <IPI><cEnq>999</cEnq><IPITrib><CST>50</CST><vBC>2368.00</vBC><pIPI>0.00</pIPI><vIPI>0.00</vIPI></IPITrib></IPI>
+        <PIS><PISAliq><CST>01</CST><vBC>2368.00</vBC><pPIS>1.65</pPIS><vPIS>39.07</vPIS></PISAliq></PIS>
+        <COFINS><COFINSAliq><CST>01</CST><vBC>2368.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>179.97</vCOFINS></COFINSAliq></COFINS>
+      </imposto>
+    </det>
+    <det nItem="2">
+      <prod>
+        <cProd>PAP-204</cProd><cEAN>SEM GTIN</cEAN><xProd>Caneta esferográfica azul caixa 50 un</xProd>
+        <NCM>96081000</NCM><CFOP>5102</CFOP><uCom>CX</uCom>
+        <qCom>6.0000</qCom><vUnCom>42.00</vUnCom>
+        <vProd>252.00</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>CX</uTrib>
+        <qTrib>6.0000</qTrib><vUnTrib>42.00</vUnTrib><indTot>1</indTot>
+      </prod>
+      <imposto>
+        <vTotTrib>68.67</vTotTrib>
+        <ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>252.00</vBC><pICMS>18.00</pICMS><vICMS>45.36</vICMS></ICMS00></ICMS>
+        <IPI><cEnq>999</cEnq><IPITrib><CST>50</CST><vBC>252.00</vBC><pIPI>0.00</pIPI><vIPI>0.00</vIPI></IPITrib></IPI>
+        <PIS><PISAliq><CST>01</CST><vBC>252.00</vBC><pPIS>1.65</pPIS><vPIS>4.16</vPIS></PISAliq></PIS>
+        <COFINS><COFINSAliq><CST>01</CST><vBC>252.00</vBC><pCOFINS>7.60</pCOFINS><vCOFINS>19.15</vCOFINS></COFINSAliq></COFINS>
+      </imposto>
+    </det>
+      <total><ICMSTot>
+        <vBC>2620.00</vBC><vICMS>471.60</vICMS><vICMSDeson>0.00</vICMSDeson>
+        <vFCP>0.00</vFCP><vBCST>0.00</vBCST><vST>0.00</vST><vFCPST>0.00</vFCPST><vFCPSTRet>0.00</vFCPSTRet>
+        <vProd>2620.00</vProd><vFrete>60.00</vFrete><vSeg>0.00</vSeg><vDesc>0.00</vDesc>
+        <vII>0.00</vII><vIPI>0.00</vIPI><vIPIDevol>0.00</vIPIDevol>
+        <vPIS>43.23</vPIS><vCOFINS>199.12</vCOFINS><vOutro>0.00</vOutro>
+        <vNF>2680.00</vNF><vTotTrib>713.95</vTotTrib>
+      </ICMSTot></total>
+      <transp><modFrete>0</modFrete>
+        <transporta><CNPJ>11222333000181</CNPJ><xNome>Transportes Exemplo Fictício LTDA</xNome><IE>110042490114</IE></transporta>
+        <veicTransp><placa>ABC1D23</placa><UF>SP</UF></veicTransp>
+        <vol><qVol>2</qVol><esp>CAIXA</esp><pesoL>42.500</pesoL><pesoB>45.000</pesoB></vol>
+      </transp>
+      <cobr><fat><nFat>87</nFat><vOrig>2680.00</vOrig><vLiq>2680.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2027-01-08</dVenc><vDup>2680.00</vDup></dup></cobr>
+      <pag><detPag><indPag>1</indPag><tPag>15</tPag><vPag>2680.00</vPag></detPag></pag>
+      <infAdic><infCpl>Documento fictício gerado para testes do Kevlo. Sem valor fiscal.</infCpl></infAdic>
+    </infNFe>
+  </NFe>
+  <protNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+    <infProt><tpAmb>2</tpAmb><verAplic>SVRS20261201</verAplic><chNFe>35261277888999000122550010000000871902174637</chNFe>
+    <dhRecbto>2026-12-09T15:02:00-03:00</dhRecbto><nProt>135261200000871</nProt><digVal>Zm9vYmFyZmljdGljaW8=</digVal>
+    <cStat>100</cStat><xMotivo>Autorizado o uso da NF-e</xMotivo></infProt>
+  </protNFe>
+</nfeProc>

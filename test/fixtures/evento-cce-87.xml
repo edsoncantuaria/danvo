@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">
+  <evento xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">
+    <infEvento Id="ID1101103526127788899900012255001000000087190217463701">
+      <cOrgao>35</cOrgao><tpAmb>2</tpAmb><CNPJ>77888999000122</CNPJ><chNFe>35261277888999000122550010000000871902174637</chNFe>
+      <dhEvento>2026-12-10T09:12:00-03:00</dhEvento><tpEvento>110110</tpEvento><nSeqEvento>1</nSeqEvento>
+      <verEvento>1.00</verEvento>
+      <detEvento versao="1.00"><descEvento>Carta de Correção</descEvento><xCorrecao>Onde se lê Rua do Comércio 45, leia-se Rua do Comércio 54.</xCorrecao><xCondUso>A Carta de Correção é disciplinada pelo art. 7º.</xCondUso></detEvento>
+    </infEvento>
+  </evento>
+  <retEvento xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">
+    <infEvento><tpAmb>2</tpAmb><verAplic>SVRS20261201</verAplic><cOrgao>35</cOrgao>
+    <cStat>135</cStat><xMotivo>Evento registrado e vinculado a NF-e</xMotivo><chNFe>35261277888999000122550010000000871902174637</chNFe>
+    <tpEvento>110110</tpEvento><dhRegEvento>2026-12-10T09:12:05-03:00</dhRegEvento>
+    <nProt>135261200000872</nProt></infEvento>
+  </retEvento>
+</procEventoNFe>
