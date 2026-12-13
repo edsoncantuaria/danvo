@@ -1,6 +1,6 @@
 # Kevlo
 
-I drop the NF-e XML in and read the whole invoice as a fiscal sheet: issuer, recipient, dense items with NCM/CFOP, tax per item and per total, installments, transport, protocol stamp and the access-key barcode. I import one file or the whole month, search, filter by status and period, total taxes by CFOP and export CSV/JSON for my accountant.
+NF-e XML opened as a readable fiscal sheet: issuer, recipient, dense items with NCM/CFOP, tax per item and per total, installments, transport, protocol stamp and the access-key barcode. Import of one file or the whole month, search, filter by status and period, tax totals by CFOP and CSV/JSON export for the accountant.
 
 ![Kevlo landing](docs/assets/landing-1440.png)
 ![Fiscal sheet](docs/assets/folha-1440.png)

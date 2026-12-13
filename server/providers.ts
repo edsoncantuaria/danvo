@@ -16,7 +16,7 @@ export async function sendResetEmail(email: string, link: string): Promise<void>
   await transport.sendMail({
     from: process.env.SMTP_FROM,
     to: email,
-    subject: "Kevlo — redefinir minha senha / reset my password / restablecer mi contraseña",
+    subject: "Kevlo — redefinir senha / reset password / restablecer contraseña",
     text: `Abra o link para definir uma nova senha (válido por 1 hora):\n${link}\n\nOpen the link to set a new password (valid for 1 hour):\n${link}`,
   });
 }

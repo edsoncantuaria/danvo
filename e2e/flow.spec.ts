@@ -14,28 +14,28 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /solto o XML/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Solte o XML/i })).toBeVisible();
   await expect(page.getByText("Folha de exemplo, dados fictícios")).toBeVisible();
 
-  await page.getByRole("button", { name: "Importar minhas notas" }).first().click();
-  await page.getByLabel("Meu nome").fill("Contadora Exemplo");
-  await page.getByLabel("Meu e-mail").fill("e2e@kevlo.example.com");
-  await page.getByLabel("Minha senha").fill("senha-forte-123");
-  await page.getByRole("button", { name: "Criar minha conta" }).last().click();
+  await page.getByRole("button", { name: "Importar notas" }).first().click();
+  await page.getByLabel("Nome", { exact: true }).fill("Contadora Exemplo");
+  await page.getByLabel("E-mail", { exact: true }).fill("e2e@kevlo.example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("senha-forte-123");
+  await page.getByRole("button", { name: "Criar conta" }).last().click();
 
-  await expect(page.getByRole("heading", { name: "Minha empresa" })).toBeVisible();
-  await page.getByLabel("Nome da minha empresa").fill("Escritório Exemplo");
-  await page.getByLabel("CNPJ da minha empresa").fill("11222333000181");
+  await expect(page.getByRole("heading", { name: "Empresa", exact: true })).toBeVisible();
+  await page.getByLabel("Nome da empresa").fill("Escritório Exemplo");
+  await page.getByLabel("CNPJ da empresa").fill("11222333000181");
   await page.locator('input[type="file"]').first().setInputFiles({
     name: "logo.png", mimeType: "image/png", buffer: PNG_1PX,
   });
-  await page.getByRole("button", { name: "Criar minha empresa" }).click();
+  await page.getByRole("button", { name: "Criar empresa" }).click();
 
-  await expect(page.getByText("Importar minhas notas").first()).toBeVisible();
+  await expect(page.getByText("Importar notas").first()).toBeVisible();
   await page.locator(".import-btn input").first().setInputFiles([
     fixture("nfe-1042.xml"), fixture("nfe-87.xml"), fixture("evento-cancelamento-87.xml"),
   ]);
-  await expect(page.getByText(/entrou na minha pilha/).first()).toBeVisible();
+  await expect(page.getByText(/entrou na pilha/).first()).toBeVisible();
 
   await expect(page.getByRole("heading", { name: /Distribuidora Horizonte/ })).toBeVisible();
   await expect(page.getByText("Caixa organizadora 30L tampa violeta").first()).toBeVisible();
@@ -80,7 +80,7 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
   expect((await jsonDownload).suggestedFilename()).toBe("kevlo-items.json");
 
   await page.getByRole("button", { name: "Relatório" }).first().click();
-  await expect(page.getByRole("heading", { name: /Meu relatório do período/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Relatório do período/ })).toBeVisible();
   await expect(page.getByText("Por CFOP")).toBeVisible();
   await expect(page.getByText("5102").first()).toBeVisible();
 
@@ -96,7 +96,7 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: /Minhas notas/ }).last().click();
+  await page.getByRole("button", { name: "Notas", exact: true }).last().click();
   await expect(page.locator(".note-card").first()).toBeVisible();
   await page.locator(".note-card").first().click();
   await expect(page.getByRole("button", { name: "Voltar" })).toBeVisible();

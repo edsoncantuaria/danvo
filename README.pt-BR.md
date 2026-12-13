@@ -1,6 +1,6 @@
 # Kevlo
 
-Solto o XML da NF-e e leio a nota inteira como folha fiscal: emitente, destinatário, itens densos com NCM/CFOP, imposto por item e por total, duplicatas, transporte, carimbo do protocolo e código de barras da chave de acesso. Importo um arquivo ou o lote do mês, busco, filtro por status e período, somo impostos por CFOP e exporto CSV/JSON para o meu contador.
+XML da NF-e aberto como folha fiscal legível: emitente, destinatário, itens densos com NCM/CFOP, imposto por item e por total, duplicatas, transporte, carimbo do protocolo e código de barras da chave de acesso. Importação de um arquivo ou do lote do mês, busca, filtro por status e período, soma de impostos por CFOP e exportação em CSV/JSON para o contador.
 
 ![Landing do Kevlo](docs/assets/landing-1440.png)
 ![Folha fiscal](docs/assets/folha-1440.png)
