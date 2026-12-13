@@ -14,6 +14,7 @@ import Picker from "./components/Picker.vue";
 import CalendarField from "./components/CalendarField.vue";
 import Stamp from "./components/Stamp.vue";
 import Modal from "./components/Modal.vue";
+import ExportModal from "./components/ExportModal.vue";
 import Toasts from "./components/Toasts.vue";
 import type { ToastItem } from "./components/Toasts.vue";
 
@@ -56,6 +57,7 @@ const report = ref<Report | null>(null);
 const subscriptions = ref<Subscription[]>([]);
 const providers = ref({ stripe: false, mercadopago: false });
 const confirmDelete = ref(false);
+const exportOpen = ref(false);
 const toasts = ref<ToastItem[]>([]);
 let toastId = 0;
 function toast(text: string, kind: "ok" | "err" = "ok", actionLabel?: string, action?: () => void) {
@@ -290,6 +292,7 @@ function downloadExport(format: string, kind: string) {
 function onExport(format: string, kind: string) {
   downloadExport(format, kind);
   menuOpen.value = false;
+  exportOpen.value = false;
   if (kind === "notes") toast(t.value.exported, "ok", t.value.exportItemsCsv, () => downloadExport("csv", "items"));
   else toast(t.value.exported, "ok", t.value.print, () => window.print());
 }
@@ -395,10 +398,7 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
               </button>
               <div v-if="menuOpen" class="menu-pop" role="menu" :aria-label="t.actions">
-                <button type="button" role="menuitem" @click="onExport('csv', 'notes')">{{ t.exportCsv }}</button>
-                <button type="button" role="menuitem" @click="onExport('json', 'notes')">{{ t.exportJson }}</button>
-                <button type="button" role="menuitem" @click="onExport('csv', 'items')">{{ t.exportItemsCsv }}</button>
-                <button type="button" role="menuitem" @click="onExport('json', 'items')">{{ t.exportItemsJson }}</button>
+                <button type="button" role="menuitem" @click="menuOpen = false; exportOpen = true">{{ t.exportMenu }}</button>
                 <button type="button" role="menuitem" @click="windowPrint">{{ t.print }}</button>
                 <button type="button" role="menuitem" class="danger" @click="menuOpen = false; confirmDelete = true">{{ t.deleteNote }}</button>
               </div>
@@ -409,7 +409,10 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
             :logo-url="company?.hasLogo ? `/api/companies/${company.id}/logo` : null"
             :status-label="statusLabel(selectedData.status)" />
         </div>
-        <p v-else class="empty-doc">{{ t.selectNote }}</p>
+        <div v-else class="empty-doc">
+          <p>{{ t.selectNote }}</p>
+          <button v-if="company" type="button" class="import-btn empty-doc-cta" @click="importInput?.click()">{{ t.importXml }}</button>
+        </div>
       </template>
       <div v-else class="sheet-column">
         <Panels :t="t" :tag="tag" :tab="tab" :report="report" :plan="user?.plan ?? 'free'"
@@ -427,6 +430,7 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
     <div v-if="filtersOpen || menuOpen" class="pop-backdrop" @click="filtersOpen = false; menuOpen = false" />
   </main>
 
+  <ExportModal v-if="exportOpen" :t="t" @pick="onExport" @close="exportOpen = false" />
   <Modal v-if="confirmDelete" :title="t.deleteConfirmTitle" :body="t.deleteConfirmBody"
     :cancel-label="t.cancel" :confirm-label="t.confirmDelete"
     @cancel="confirmDelete = false" @confirm="onDeleteNote" />
@@ -542,7 +546,9 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
 }
 .menu-pop a:hover, .menu-pop button:hover { background: #F2F4F7; }
 .menu-pop .danger { color: #B42318; border-top: 1px solid #E3E6EA; border-radius: 0 0 4px 4px; margin-top: 4px; }
-.empty-doc { color: #5F6B7A; font-size: 13px; padding: 40px 0; text-align: center; }
+.empty-doc { color: #5F6B7A; font-size: 13px; padding: 40px 0; text-align: center; display: grid; gap: 16px; justify-items: center; }
+.empty-doc p { margin: 0; }
+.empty-doc-cta { min-width: 200px; }
 .bottom-bar { display: none; }
 .pop-backdrop { position: fixed; inset: 0; z-index: 65; }
 .filters-pop, .menu-pop { z-index: 70; }
