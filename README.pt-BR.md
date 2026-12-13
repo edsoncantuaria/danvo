@@ -20,7 +20,7 @@ Planos: Livre (20 notas/mês, grátis), Essencial (300/mês, R$ 348/ano), Profis
 
 ## Stack
 
-Vue 3 + Vite + TypeScript, Hono no Node 24, `node:sqlite`, `fast-xml-parser`, Lexend. Um processo serve a API e o cliente compilado.
+Vue 3 + Vite + TypeScript, Hono no Node 24, `node:sqlite`, `fast-xml-parser`, IBM Plex Sans. Um processo serve a API e o cliente compilado.
 
 ## Rodar
 

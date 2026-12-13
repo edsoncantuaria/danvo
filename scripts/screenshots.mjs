@@ -34,7 +34,7 @@ function makeLogo() {
     for (let x = 0; x < size; x += 1) {
       const bar = x > 34 && x < 126 && y > 96 && y < 128 && ((x - 34) % 12) < 6;
       const sheet = x > 34 && x < 126 && y > 24 && y < 136;
-      const [r, g, b] = bar ? [23, 18, 29] : sheet ? [248, 247, 250] : [61, 20, 84];
+      const [r, g, b] = bar ? [23, 26, 33] : sheet ? [255, 255, 255] : [30, 20, 41];
       row.set([r, g, b, 255], 1 + x * 4);
     }
     rows.push(row);

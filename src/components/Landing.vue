@@ -70,51 +70,50 @@ const sample: NoteData = {
 </template>
 
 <style scoped>
-.landing { background: linear-gradient(180deg, #3D1454 0, #270B38 900px); color: #F8F7FA; }
-.hero { max-width: 1080px; margin: 0 auto; padding: 56px 20px 64px; }
-.kicker { margin: 0; color: #FF7A9E; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 14px 0; font-size: clamp(34px, 6vw, 58px); line-height: 1.05; max-width: 760px; font-weight: 750; }
-.sub { margin: 0; max-width: 720px; font-size: 18px; line-height: 1.6; color: #E4D9F2; }
+.landing { background: #1E1429; color: #FFFFFF; }
+.hero { max-width: 1080px; margin: 0 auto; padding: 48px 20px 56px; }
+.kicker { margin: 0; color: #C4B0DE; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+h1 { margin: 14px 0; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
+.sub { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.6; color: #D8D2E4; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 36px; }
 .cta {
-  min-height: 50px; padding: 0 26px; border: 0; border-radius: 8px; background: #FF7A9E; color: #270B38;
-  font: inherit; font-weight: 750; font-size: 16px; cursor: pointer;
+  min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #FFFFFF; color: #1E1429;
+  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
 }
-.cta:hover { background: #FF93B0; }
+.cta:hover { background: #EDE9F3; }
 .ghost {
-  min-height: 50px; padding: 0 22px; border-radius: 8px; background: transparent; color: #F8F7FA;
-  border: 1.5px solid #8E6FB8; font: inherit; font-weight: 650; cursor: pointer;
+  min-height: 44px; padding: 0 18px; border-radius: 6px; background: transparent; color: #FFFFFF;
+  border: 1px solid #5A4A73; font: inherit; font-weight: 600; cursor: pointer;
 }
-.sample-label { margin: 0 0 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #C9B4E4; font-weight: 700; }
-.sample { transform: rotate(-.4deg); }
+.sample-label { margin: 0 0 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #A99BC0; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
-  .sample { animation: rise .5s ease-out; }
-  @keyframes rise { from { transform: translateY(18px) rotate(-1.2deg); opacity: 0; } to { transform: translateY(0) rotate(-.4deg); opacity: 1; } }
+  .sample { animation: rise .4s ease-out; }
+  @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 }
 .how, .plans { max-width: 1080px; margin: 0 auto; padding: 48px 20px; }
-.how h2, .plans h2 { font-size: 30px; margin: 0 0 24px; }
+.how h2, .plans h2 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
 .how ol { list-style: none; margin: 0; padding: 0; }
 .how li {
   display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 20px 0;
-  border-top: 1px dashed #8E6FB8;
+  border-top: 1px solid #3A2C4D;
 }
-.how li strong { font-size: 18px; color: #FF7A9E; }
-.how li p { margin: 0; color: #E4D9F2; line-height: 1.6; max-width: 640px; }
-.plans-sub { color: #E4D9F2; margin: -12px 0 24px; }
+.how li strong { font-size: 15px; font-weight: 600; color: #FFFFFF; }
+.how li p { margin: 0; color: #D8D2E4; line-height: 1.6; max-width: 640px; }
+.plans-sub { color: #D8D2E4; margin: -12px 0 24px; }
 .plans ul { list-style: none; margin: 0; padding: 0; }
 .plans li {
   display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 18px; align-items: center;
-  padding: 18px 0; border-top: 1px solid #5B2A86;
+  padding: 18px 0; border-top: 1px solid #3A2C4D;
 }
-.plan-name { font-size: 20px; font-weight: 750; }
-.plan-limit, .plan-price { color: #E4D9F2; font-variant-numeric: tabular-nums; }
-.plan-price { font-weight: 700; color: #F8F7FA; }
+.plan-name { font-size: 16px; font-weight: 600; }
+.plan-limit, .plan-price { color: #D8D2E4; font-variant-numeric: tabular-nums; }
+.plan-price { font-weight: 600; color: #FFFFFF; }
 .plans button {
-  min-height: 44px; padding: 0 18px; border-radius: 7px; border: 1.5px solid #FF7A9E;
-  background: transparent; color: #FF7A9E; font: inherit; font-weight: 700; cursor: pointer;
+  min-height: 44px; padding: 0 18px; border-radius: 7px; border: 1px solid #8A76AD;
+  background: transparent; color: #EDE9F3; font: inherit; font-weight: 600; cursor: pointer;
 }
-.plans button:hover { background: #FF7A9E; color: #270B38; }
-footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #C9B4E4; font-size: 13px; border-top: 1px dashed #8E6FB8; }
+.plans button:hover { background: #FFFFFF; color: #1E1429; }
+footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #A99BC0; font-size: 13px; border-top: 1px solid #3A2C4D; }
 @media (max-width: 720px) {
   .hero { padding-top: 36px; }
   .how li { grid-template-columns: 1fr; gap: 6px; }

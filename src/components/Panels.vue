@@ -164,48 +164,48 @@ function submitCompany() {
 
 <style scoped>
 .panel { display: grid; gap: 16px; align-content: start; }
-h2 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 6px; }
-h3 { margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #5B2A86; }
-.big { margin: 0; font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.big small { font-size: 14px; color: #554A63; font-weight: 600; }
+h2 { margin: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+h3 { margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #5B6472; }
+.big { margin: 0; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.big small { font-size: 14px; color: #5B6472; font-weight: 600; }
 .taxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 0; }
-.taxes div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #DCD3E8; font-size: 14px; }
-.taxes dt { color: #554A63; }
-.taxes dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.taxes div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #E1E4EA; font-size: 14px; }
+.taxes dt { color: #5B6472; }
+.taxes dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; padding: 8px; border-bottom: 2px solid #17121D; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #554A63; }
-td { padding: 8px; border-bottom: 1px solid #DCD3E8; }
+th { text-align: left; padding: 8px; background: #F6F7F9; border-bottom: 1px solid #D3D8E0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #5B6472; }
+td { padding: 8px; border-bottom: 1px solid #E1E4EA; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 th.num { text-align: right; }
 .mono { font-variant-numeric: tabular-nums; }
-.current { margin: 0; color: #3A3542; }
+.current { margin: 0; color: #3F4754; }
 .plan-rows { list-style: none; margin: 0; padding: 0; }
 .plan-rows li {
   display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 14px; padding: 13px 12px;
-  border-bottom: 1px solid #DCD3E8; font-size: 14px; font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid #E1E4EA; font-size: 14px; font-variant-numeric: tabular-nums;
 }
-.plan-rows li.active { background: #EDE6F5; border-left: 5px solid #5B2A86; font-weight: 650; }
-.warn { margin: 0; padding: 12px 14px; background: #FFF4E0; color: #6B4600; border-left: 4px solid #8A5A00; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+.plan-rows li.active { background: #EEF0F3; border-left: 3px solid #4C2A73; font-weight: 600; }
+.warn { margin: 0; padding: 12px 14px; background: #FBF3E2; color: #6B4600; border-left: 3px solid #8A5A00; border-radius: 6px; font-size: 14px; line-height: 1.5; }
 .checkout, .company-form { display: grid; gap: 14px; max-width: 520px; }
-.field { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: #3A3542; }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #3F4754; }
 .field input {
-  min-height: 44px; padding: 0 14px; border: 1px solid #CFC8DA; border-radius: 7px;
-  font: inherit; font-size: 16px; background: #F8F7FA; color: #17121D;
+  min-height: 42px; padding: 0 12px; border: 1px solid #D3D8E0; border-radius: 6px;
+  font: inherit; font-size: 16px; background: #FFFFFF; color: #171A21;
 }
-.field input:focus-visible { outline: 2px solid #FF7A9E; outline-offset: 1px; }
+.field input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; }
 .primary {
-  min-height: 48px; border: 0; border-radius: 8px; background: #5B2A86; color: #fff;
-  font: inherit; font-weight: 750; cursor: pointer; padding: 0 22px; justify-self: start;
+  min-height: 42px; border: 0; border-radius: 6px; background: #4C2A73; font-size: 14px; color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer; padding: 0 22px; justify-self: start;
 }
-.primary:hover { background: #3D1454; }
+.primary:hover { background: #3A1F5C; }
 .subs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.subs li { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 12px; background: #F8F7FA; border: 1px solid #DCD3E8; border-radius: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.subs button { min-height: 40px; padding: 0 14px; border-radius: 7px; border: 1.5px solid #5B2A86; background: none; color: #5B2A86; font: inherit; font-weight: 700; cursor: pointer; }
-.preview { width: 84px; height: 84px; object-fit: contain; border: 1px solid #DCD3E8; border-radius: 10px; background: #fff; }
+.subs li { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 12px; background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.subs button { min-height: 40px; padding: 0 14px; border-radius: 7px; border: 1px solid #C9B8DE; background: none; color: #4C2A73; font: inherit; font-weight: 600; cursor: pointer; }
+.preview { width: 84px; height: 84px; object-fit: contain; border: 1px solid #E1E4EA; border-radius: 10px; background: #fff; }
 .file-btn {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 7px;
-  border: 1.5px dashed #5B2A86; color: #5B2A86; font-weight: 700; cursor: pointer; justify-self: start; background: #EDE6F5;
+  border: 1px dashed #D3D8E0; color: #4C2A73; font-weight: 600; cursor: pointer; justify-self: start; background: #FFFFFF;
 }
 .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.link { border: 0; background: none; color: #A4133C; font: inherit; font-weight: 650; cursor: pointer; justify-self: start; padding: 8px 4px; min-height: 40px; }
+.link { border: 0; background: none; color: #9F1239; font: inherit; font-weight: 600; cursor: pointer; justify-self: start; padding: 8px 4px; min-height: 40px; }
 </style>
