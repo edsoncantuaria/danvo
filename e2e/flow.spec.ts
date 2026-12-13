@@ -70,14 +70,22 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
 
   const csvDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Ações da folha" }).click();
-  await page.getByRole("menuitem", { name: "Exportar notas CSV" }).click();
+  await page.getByRole("menuitem", { name: "Exportar", exact: true }).click();
+  await page.getByRole("button", { name: "Exportar notas CSV" }).click();
   const csv = await csvDownload;
   expect(csv.suggestedFilename()).toBe("kevlo-notes.csv");
   await expect(page.getByText("Exportação gerada")).toBeVisible();
   const jsonDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Ações da folha" }).click();
-  await page.getByRole("menuitem", { name: "Exportar itens JSON" }).click();
+  await page.getByRole("menuitem", { name: "Exportar", exact: true }).click();
+  await page.getByRole("button", { name: "Exportar itens JSON" }).click();
   expect((await jsonDownload).suggestedFilename()).toBe("kevlo-items.json");
+
+  await page.getByPlaceholder(/Buscar por número/).fill("sem-nota-xyz");
+  await expect(page.getByText("Escolha uma nota na pilha")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Importar XML" })).toBeVisible();
+  await page.getByPlaceholder(/Buscar por número/).fill("");
+  await expect(stack).toHaveCount(2);
 
   await page.getByRole("button", { name: "Relatório" }).first().click();
   await expect(page.getByRole("heading", { name: /Relatório do período/ })).toBeVisible();

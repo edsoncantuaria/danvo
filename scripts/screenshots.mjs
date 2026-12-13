@@ -74,16 +74,16 @@ try {
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base);
-  await page.getByRole("button", { name: "Importar minhas notas" }).first().click();
-  await page.getByLabel("Meu nome").fill("Contadora Exemplo");
-  await page.getByLabel("Meu e-mail").fill("capturas@kevlo.example.com");
-  await page.getByLabel("Minha senha").fill("senha-forte-123");
-  await page.getByRole("button", { name: "Criar minha conta" }).last().click();
-  await page.getByLabel("Nome da minha empresa").fill("Escritório Exemplo");
-  await page.getByLabel("CNPJ da minha empresa").fill("11222333000181");
+  await page.getByRole("button", { name: "Importar notas" }).first().click();
+  await page.getByLabel("Nome", { exact: true }).fill("Contadora Exemplo");
+  await page.getByLabel("E-mail", { exact: true }).fill("capturas@kevlo.example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("senha-forte-123");
+  await page.getByRole("button", { name: "Criar conta" }).last().click();
+  await page.getByLabel("Nome da empresa", { exact: true }).fill("Escritório Exemplo");
+  await page.getByLabel("CNPJ da empresa", { exact: true }).fill("11222333000181");
   writeFileSync("/tmp/kevlo-logo.png", PNG_1PX);
   await page.locator('input[type="file"]').first().setInputFiles("/tmp/kevlo-logo.png");
-  await page.getByRole("button", { name: "Criar minha empresa" }).click();
+  await page.getByRole("button", { name: "Criar empresa" }).click();
   await page.locator(".import-btn input").first().setInputFiles([
     join(process.cwd(), "test", "fixtures", "nfe-1042.xml"),
     join(process.cwd(), "test", "fixtures", "nfe-87.xml"),
@@ -94,7 +94,7 @@ try {
   await page.screenshot({ path: "capturas/folha-1440.png" });
 
   await page.getByRole("button", { name: "Relatório" }).first().click();
-  await page.getByRole("heading", { name: /Meu relatório/ }).waitFor();
+  await page.getByRole("heading", { name: /Relatório do período/ }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: "capturas/relatorio-1440.png" });
 
@@ -104,7 +104,7 @@ try {
     await page.screenshot({ path: `capturas/relatorio-${width}.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: /Minhas notas/ }).last().click();
+  await page.getByRole("button", { name: "Notas", exact: true }).last().click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "capturas/pilha-390.png" });
   await page.locator(".note-card", { hasText: "Nº 1042" }).click();
