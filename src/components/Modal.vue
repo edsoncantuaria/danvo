@@ -16,11 +16,11 @@ const emit = defineEmits<{ cancel: []; confirm: [] }>();
 </template>
 <style scoped>
 .overlay { position: fixed; inset: 0; background: rgb(23 18 29 / .55); display: grid; place-items: center; z-index: 90; padding: 16px; }
-.modal { background: #FFFFFF; color: #171A21; border-radius: 8px; padding: 22px; max-width: 420px; width: 100%; border: 1px solid #E1E4EA; }
-.modal h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
-.modal p { margin: 0 0 20px; color: #5B6472; line-height: 1.5; }
+.modal { background: #FFFFFF; color: #1A1D21; border-radius: 6px; padding: 22px; max-width: 420px; width: 100%; border: 1px solid #E3E6EA; }
+.modal h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.modal p { margin: 0 0 20px; color: #5F6B7A; line-height: 1.5; }
 .row { display: flex; gap: 10px; justify-content: flex-end; }
-.btn { min-height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font: inherit; font-weight: 600; cursor: pointer; }
-.ghost { background: none; border: 1px solid #D3D8E0; color: #171A21; }
-.danger { background: #9F1239; border: 1px solid #9F1239; color: #fff; }
+.btn { min-height: 32px; padding: 0 14px; border-radius: 5px; font-size: 13px; font: inherit; font-weight: 600; cursor: pointer; }
+.ghost { background: #FFFFFF; border: 1px solid #D0D5DD; color: #1A1D21; font-weight: 500; }
+.danger { background: #B42318; border: 1px solid #B42318; color: #fff; }
 </style>

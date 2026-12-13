@@ -1,17 +1,17 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  background: #F6F7F9;
-  color: #171A21;
-  font-size: 14px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #F7F8FA;
+  color: #1A1D21;
+  font-size: 13px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 button, input { font-family: inherit; }
 h1, h2, h3, strong, b { font-weight: 600; }
-:focus-visible { outline: 2px solid #4C2A73; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; }
 @media print {
   body { background: #fff; }
   @page { margin: 12mm; }

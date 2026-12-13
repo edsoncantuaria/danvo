@@ -70,50 +70,50 @@ const sample: NoteData = {
 </template>
 
 <style scoped>
-.landing { background: #1E1429; color: #FFFFFF; }
+.landing { background: #FFFFFF; color: #1A1D21; }
 .hero { max-width: 1080px; margin: 0 auto; padding: 48px 20px 56px; }
-.kicker { margin: 0; color: #C4B0DE; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 14px 0; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
-.sub { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.6; color: #D8D2E4; }
+.kicker { margin: 0; color: #4C2A73; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+h1 { margin: 14px 0; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
+.sub { margin: 0; max-width: 680px; font-size: 13px; line-height: 1.55; color: #5F6B7A; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 36px; }
 .cta {
-  min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #FFFFFF; color: #1E1429;
-  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+  min-height: 32px; padding: 0 16px; border: 1px solid #4C2A73; border-radius: 5px; background: #4C2A73; color: #FFFFFF;
+  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
 }
-.cta:hover { background: #EDE9F3; }
+.cta:hover { background: #3A1F5C; }
 .ghost {
-  min-height: 44px; padding: 0 18px; border-radius: 6px; background: transparent; color: #FFFFFF;
-  border: 1px solid #5A4A73; font: inherit; font-weight: 600; cursor: pointer;
+  min-height: 32px; padding: 0 16px; border-radius: 5px; background: #FFFFFF; color: #1A1D21;
+  border: 1px solid #D0D5DD; font: inherit; font-weight: 500; cursor: pointer;
 }
-.sample-label { margin: 0 0 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #A99BC0; font-weight: 600; }
+.sample-label { margin: 0 0 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7A; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
   .sample { animation: rise .4s ease-out; }
   @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 }
 .how, .plans { max-width: 1080px; margin: 0 auto; padding: 48px 20px; }
-.how h2, .plans h2 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
+.how h2, .plans h2 { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
 .how ol { list-style: none; margin: 0; padding: 0; }
 .how li {
   display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 20px 0;
-  border-top: 1px solid #3A2C4D;
+  border-top: 1px solid #E3E6EA;
 }
-.how li strong { font-size: 15px; font-weight: 600; color: #FFFFFF; }
-.how li p { margin: 0; color: #D8D2E4; line-height: 1.6; max-width: 640px; }
-.plans-sub { color: #D8D2E4; margin: -12px 0 24px; }
+.how li strong { font-size: 13px; font-weight: 600; color: #1A1D21; }
+.how li p { margin: 0; color: #5F6B7A; line-height: 1.55; max-width: 640px; }
+.plans-sub { color: #5F6B7A; margin: -8px 0 16px; }
 .plans ul { list-style: none; margin: 0; padding: 0; }
 .plans li {
   display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 18px; align-items: center;
-  padding: 18px 0; border-top: 1px solid #3A2C4D;
+  padding: 18px 0; border-top: 1px solid #E3E6EA;
 }
-.plan-name { font-size: 16px; font-weight: 600; }
-.plan-limit, .plan-price { color: #D8D2E4; font-variant-numeric: tabular-nums; }
-.plan-price { font-weight: 600; color: #FFFFFF; }
+.plan-name { font-size: 14px; font-weight: 600; }
+.plan-limit, .plan-price { color: #5F6B7A; font-variant-numeric: tabular-nums; }
+.plan-price { font-weight: 600; color: #1A1D21; }
 .plans button {
-  min-height: 44px; padding: 0 18px; border-radius: 7px; border: 1px solid #8A76AD;
-  background: transparent; color: #EDE9F3; font: inherit; font-weight: 600; cursor: pointer;
+  min-height: 32px; padding: 0 16px; border-radius: 5px; border: 1px solid #D0D5DD;
+  background: #FFFFFF; color: #1A1D21; font: inherit; font-weight: 500; cursor: pointer;
 }
-.plans button:hover { background: #FFFFFF; color: #1E1429; }
-footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #A99BC0; font-size: 13px; border-top: 1px solid #3A2C4D; }
+.plans button:hover { background: #F2F4F7; }
+footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #A99BC0; font-size: 13px; border-top: 1px solid #E3E6EA; }
 @media (max-width: 720px) {
   .hero { padding-top: 36px; }
   .how li { grid-template-columns: 1fr; gap: 6px; }

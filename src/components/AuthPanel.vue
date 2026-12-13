@@ -51,30 +51,30 @@ const password = ref("");
 </template>
 
 <style scoped>
-.auth-wrap { min-height: calc(100dvh - 57px); display: grid; place-items: center; padding: 24px 16px 90px; background: #1E1429; }
+.auth-wrap { min-height: calc(100dvh - 48px); display: grid; place-items: center; padding: 24px 16px 80px; background: #F7F8FA; }
 .auth {
-  width: min(430px, 100%); background: #FFFFFF; color: #171A21; border-radius: 8px;
+  width: min(400px, 100%); background: #FFFFFF; color: #1A1D21; border: 1px solid #E3E6EA; border-radius: 6px;
   padding: 28px; position: relative; display: grid; gap: 16px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / .28);
+  
 }
 .brand { margin: 0; color: #4C2A73; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 0; font-size: 20px; font-weight: 600; }
-label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #3F4754; }
+h1 { margin: 0; font-size: 17px; font-weight: 600; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: #1A1D21; }
 input {
-  min-height: 42px; padding: 0 12px; border: 1px solid #D3D8E0; border-radius: 6px;
-  font: inherit; font-size: 16px; color: #171A21; background: #fff;
+  min-height: 32px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 6px;
+  font: inherit; font-size: 13px; color: #1A1D21; background: #fff;
 }
 input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; border-color: #4C2A73; }
-.error { margin: 0; padding: 11px 14px; background: #FBEEF1; color: #9F1239; border-left: 3px solid #9F1239; border-radius: 6px; font-size: 14px; line-height: 1.45; }
-.notice { margin: 0; padding: 11px 14px; background: #EEF0F3; color: #171A21; border-left: 3px solid #4C2A73; border-radius: 6px; font-size: 14px; line-height: 1.45; }
+.error { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #B42318; border-left: 2px solid #B42318; border-radius: 5px; font-size: 13px; line-height: 1.45; }
+.notice { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #1A1D21; border-left: 2px solid #067647; border-radius: 5px; font-size: 13px; line-height: 1.45; }
 .submit {
-  min-height: 44px; border: 0; border-radius: 6px; background: #4C2A73; color: #fff;
-  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+  min-height: 32px; border: 0; border-radius: 6px; background: #4C2A73; color: #fff;
+  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
 }
 .submit:hover { background: #3A1F5C; }
 nav { display: flex; gap: 8px; flex-wrap: wrap; }
 nav button {
-  border: 0; background: none; color: #4C2A73; font: inherit; font-weight: 600; font-size: 14px;
-  cursor: pointer; padding: 8px 6px; min-height: 40px; text-decoration: underline; text-underline-offset: 3px;
+  border: 0; background: none; color: #4C2A73; font: inherit; font-weight: 500; font-size: 13px;
+  cursor: pointer; padding: 6px 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px;
 }
 </style>
