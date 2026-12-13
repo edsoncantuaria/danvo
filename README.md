@@ -20,7 +20,7 @@ Plans: Livre (20 invoices/month, free), Essencial (300/month, R$ 348/year), Prof
 
 ## Stack
 
-Vue 3 + Vite + TypeScript, Hono on Node 24, `node:sqlite`, `fast-xml-parser`, Lexend. One process serves the API and the built client.
+Vue 3 + Vite + TypeScript, Hono on Node 24, `node:sqlite`, `fast-xml-parser`, IBM Plex Sans. One process serves the API and the built client.
 
 ## Run
 

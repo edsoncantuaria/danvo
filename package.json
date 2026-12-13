@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Kevlo — import NF-e XML files, read them as a fiscal sheet, search, report taxes and export.",
-  "engines": { "node": ">=24.11" },
+  "engines": {
+    "node": ">=24.11"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,7 +18,7 @@
     "fixtures": "node scripts/gen-fixtures.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/lexend": "^5.2.5",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@hono/node-server": "^2.0.0",
     "fast-xml-parser": "^5.2.5",
     "hono": "^4.9.0",

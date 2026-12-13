@@ -166,69 +166,63 @@ const freightNames: Record<string, string> = {
 
 <style scoped>
 .sheet {
-  position: relative; background: #F8F7FA; color: #17121D; border: 1px solid #CFC8DA;
-  border-radius: 4px 12px 12px 4px; padding: 22px 22px 22px 34px;
-  box-shadow: 0 14px 34px rgb(39 11 56 / .16);
-}
-.sheet::before {
-  content: ""; position: absolute; left: 10px; top: 12px; bottom: 12px; width: 8px;
-  background-image: radial-gradient(circle, #ECE9EF 3.2px, transparent 3.6px);
-  background-size: 8px 18px; background-repeat: repeat-y;
-  border-right: 1px dashed #CFC8DA; padding-right: 6px;
+  position: relative; background: #FFFFFF; color: #171A21; border: 1px solid #D3D8E0;
+  border-radius: 8px; padding: 22px 24px;
+  box-shadow: 0 1px 2px rgb(23 26 33 / .06);
 }
 .sheet-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .emit { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
-.logo { width: 56px; height: 56px; object-fit: contain; border: 1px solid #E3DCEC; border-radius: 8px; background: #fff; }
-.danfe { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #5B2A86; text-transform: uppercase; }
-.emit h2 { margin: 4px 0; font-size: 21px; line-height: 1.2; }
-.emit p { margin: 2px 0; color: #554A63; font-size: 13px; }
+.logo { width: 48px; height: 48px; object-fit: contain; border: 1px solid #E7EAEF; border-radius: 8px; background: #fff; }
+.danfe { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #5B6472; text-transform: uppercase; }
+.emit h2 { margin: 4px 0; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.emit p { margin: 2px 0; color: #5B6472; font-size: 13px; }
 .key-band {
-  margin-top: 18px; padding: 14px 16px; background: #270B38; color: #F8F7FA; border-radius: 8px;
+  margin-top: 16px; padding: 12px 16px; background: #F6F7F9; color: #171A21; border: 1px solid #E1E4EA; border-radius: 8px;
   display: flex; justify-content: space-between; gap: 18px; align-items: center; flex-wrap: wrap;
 }
-.key-band .label { margin: 0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #FF7A9E; font-weight: 700; }
-.chave { margin: 6px 0 2px; font-size: 14.5px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; word-break: break-all; }
-.proto { margin: 2px 0 0; font-size: 12px; color: #D9CDE8; font-variant-numeric: tabular-nums; }
-.key-band :deep(.barcode) { background: #F8F7FA; padding: 6px 10px; border-radius: 4px; width: 252px; max-width: 100%; }
-.meta { display: flex; gap: 28px; flex-wrap: wrap; padding: 14px 0; border-bottom: 2px solid #17121D; }
+.key-band .label { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5B6472; font-weight: 600; }
+.chave { margin: 6px 0 2px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; word-break: break-all; }
+.proto { margin: 2px 0 0; font-size: 12px; color: #5B6472; font-variant-numeric: tabular-nums; }
+.key-band :deep(.barcode) { background: #FFFFFF; border: 1px solid #E1E4EA; padding: 6px 10px; border-radius: 4px; width: 252px; max-width: 100%; }
+.meta { display: flex; gap: 28px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid #D3D8E0; }
 .meta p { margin: 0; display: grid; gap: 2px; }
-.meta span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #554A63; font-weight: 700; }
+.meta span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #5B6472; font-weight: 600; }
 .meta strong { font-size: 14px; font-variant-numeric: tabular-nums; }
-.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid #E3DCEC; }
-.parties h3, section h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #5B2A86; }
-.parties p { margin: 2px 0; font-size: 13px; color: #3A3542; }
-.party-name { font-weight: 700; color: #17121D !important; font-size: 15px !important; }
+.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid #E7EAEF; }
+.parties h3, section h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #5B6472; }
+.parties p { margin: 2px 0; font-size: 13px; color: #3F4754; }
+.party-name { font-weight: 600; color: #171A21 !important; font-size: 14px !important; }
 section { padding-top: 16px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th { text-align: left; padding: 7px 5px; border-bottom: 2px solid #17121D; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #554A63; white-space: nowrap; }
-td { padding: 7px 5px; border-bottom: 1px solid #E3DCEC; vertical-align: top; }
+th { text-align: left; padding: 8px 6px; background: #F6F7F9; border-bottom: 1px solid #D3D8E0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #5B6472; white-space: nowrap; }
+td { padding: 7px 5px; border-bottom: 1px solid #E7EAEF; vertical-align: top; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th.num { text-align: right; }
 .mono { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.strong { font-weight: 700; }
+.strong { font-weight: 600; }
 .totals dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 24px; margin: 0; }
-.totals dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #E3DCEC; font-size: 13px; }
-.totals dt { color: #554A63; }
+.totals dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #E7EAEF; font-size: 13px; }
+.totals dt { color: #5B6472; }
 .totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.totals .grand { border-bottom: 3px double #5B2A86; font-size: 16px; }
-.totals .grand dt { color: #17121D; font-weight: 700; }
-.totals .grand dd { color: #5B2A86; }
+.totals .grand { border-bottom: 1px solid #171A21; font-size: 15px; }
+.totals .grand dt { color: #171A21; font-weight: 600; }
+.totals .grand dd { color: #171A21; }
 .dups ul, .events ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.dups li { display: flex; gap: 18px; justify-content: space-between; padding: 8px 12px; background: #EDE6F5; border-radius: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.pay { color: #554A63; font-size: 13px; }
-.transport p, .additional p { margin: 0; font-size: 13px; color: #3A3542; line-height: 1.55; }
-.events li { padding: 10px 12px; border: 1px solid #E3DCEC; border-left: 4px solid #A4133C; border-radius: 6px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
-.events li p { margin: 0; width: 100%; color: #554A63; }
+.dups li { display: flex; gap: 18px; justify-content: space-between; padding: 8px 12px; background: #F6F7F9; border: 1px solid #E7EAEF; border-radius: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pay { color: #5B6472; font-size: 13px; }
+.transport p, .additional p { margin: 0; font-size: 13px; color: #3F4754; line-height: 1.55; }
+.events li { padding: 10px 12px; border: 1px solid #E7EAEF; border-left: 3px solid #9F1239; border-radius: 6px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+.events li p { margin: 0; width: 100%; color: #5B6472; }
 @media (max-width: 640px) {
-  .sheet { padding: 18px 14px 18px 28px; }
+  .sheet { padding: 16px 14px; }
   .parties { grid-template-columns: 1fr; }
   .chave { font-size: 13px; }
 }
 @media print {
-  .sheet { box-shadow: none; border: 0; padding: 0 0 0 24px; }
-  .key-band { background: #fff; color: #17121D; border: 1.5px solid #17121D; }
-  .key-band .label { color: #17121D; }
-  .proto { color: #3A3542; }
+  .sheet { box-shadow: none; border: 0; padding: 0; }
+  .key-band { background: #fff; color: #171A21; border: 1px solid #171A21; }
+  .key-band .label { color: #171A21; }
+  .proto { color: #3F4754; }
 }
 </style>

@@ -11,10 +11,10 @@ const open = ref(false);
 </template>
 <style scoped>
 .tip { position: relative; display: inline-flex; }
-.tip-btn { border: 0; background: none; color: #5B2A86; font-size: 15px; cursor: pointer; padding: 2px 4px; min-width: 28px; min-height: 28px; }
+.tip-btn { border: 0; background: none; color: #4C2A73; font-size: 15px; cursor: pointer; padding: 2px 4px; min-width: 28px; min-height: 28px; }
 .tip-pop {
   position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; width: 260px;
-  background: #17121D; color: #F8F7FA; padding: 10px 12px; border-radius: 8px;
-  font-size: 13px; line-height: 1.45; box-shadow: 0 8px 24px rgb(23 18 29 / .25);
+  background: #171A21; color: #FFFFFF; padding: 10px 12px; border-radius: 6px;
+  font-size: 13px; line-height: 1.45; box-shadow: 0 6px 18px rgb(23 26 33 / .18);
 }
 </style>
