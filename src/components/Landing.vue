@@ -71,26 +71,27 @@ const sample: NoteData = {
 
 <style scoped>
 .landing { background: #FFFFFF; color: #1A1D21; }
-.hero { max-width: 1080px; margin: 0 auto; padding: 48px 20px 56px; }
+.hero { max-width: 860px; margin: 0 auto; padding: 56px 20px 56px; text-align: center; }
 .kicker { margin: 0; color: #4C2A73; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 14px 0; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
-.sub { margin: 0; max-width: 680px; font-size: 13px; line-height: 1.55; color: #5F6B7A; }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 36px; }
+h1 { margin: 14px auto; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
+.sub { margin: 0 auto; max-width: 640px; font-size: 13px; line-height: 1.55; color: #5F6B7A; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 28px 0 40px; }
 .cta {
-  min-height: 32px; padding: 0 16px; border: 1px solid #4C2A73; border-radius: 5px; background: #4C2A73; color: #FFFFFF;
-  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  min-height: 44px; padding: 0 24px; border: 1px solid #1A1D21; border-radius: 6px; background: #1A1D21; color: #FFFFFF;
+  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
 }
-.cta:hover { background: #3A1F5C; }
+.cta:hover { background: #344054; }
 .ghost {
-  min-height: 32px; padding: 0 16px; border-radius: 5px; background: #FFFFFF; color: #1A1D21;
+  min-height: 44px; padding: 0 16px; border-radius: 5px; background: #FFFFFF; color: #1A1D21;
   border: 1px solid #D0D5DD; font: inherit; font-weight: 500; cursor: pointer;
 }
-.sample-label { margin: 0 0 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7A; font-weight: 600; }
+.sample { max-width: 820px; margin: 0 auto; text-align: left; }
+.sample-label { margin: 0 0 10px; text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7A; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
   .sample { animation: rise .4s ease-out; }
   @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 }
-.how, .plans { max-width: 1080px; margin: 0 auto; padding: 48px 20px; }
+.how, .plans { max-width: 860px; margin: 0 auto; padding: 48px 20px; }
 .how h2, .plans h2 { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
 .how ol { list-style: none; margin: 0; padding: 0; }
 .how li {
@@ -113,7 +114,7 @@ h1 { margin: 14px 0; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; let
   background: #FFFFFF; color: #1A1D21; font: inherit; font-weight: 500; cursor: pointer;
 }
 .plans button:hover { background: #F2F4F7; }
-footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #A99BC0; font-size: 13px; border-top: 1px solid #E3E6EA; }
+footer { max-width: 860px; margin: 0 auto; padding: 28px 20px 44px; color: #5F6B7A; font-size: 13px; border-top: 1px solid #E3E6EA; }
 @media (max-width: 720px) {
   .hero { padding-top: 36px; }
   .how li { grid-template-columns: 1fr; gap: 6px; }

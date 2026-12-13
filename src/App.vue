@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { formatDoc, money } from "../shared/core";
+import { money } from "../shared/core";
 import type { NoteData } from "../shared/core";
 import { dictionaries, localeTag } from "./i18n";
 import type { Locale } from "./i18n";
@@ -15,7 +15,7 @@ import CalendarField from "./components/CalendarField.vue";
 import Stamp from "./components/Stamp.vue";
 import Modal from "./components/Modal.vue";
 import Toasts from "./components/Toasts.vue";
-import InfoTip from "./components/InfoTip.vue";
+import type { ToastItem } from "./components/Toasts.vue";
 
 const locale = ref<Locale>((localStorage.getItem("kevlo-locale") as Locale) || "pt");
 const t = computed(() => dictionaries[locale.value]);
@@ -35,7 +35,10 @@ const user = ref<User | null>(null);
 const companies = ref<Company[]>([]);
 const company = computed(() => companies.value[0] ?? null);
 const tab = ref<Tab>("notes");
-const drawerOpen = ref(false);
+const mobileDetail = ref(false);
+const filtersOpen = ref(false);
+const menuOpen = ref(false);
+const importInput = ref<HTMLInputElement | null>(null);
 
 const notes = ref<NoteSummary[]>([]);
 const totals = ref({ count: 0, totalCents: 0 });
@@ -53,13 +56,14 @@ const report = ref<Report | null>(null);
 const subscriptions = ref<Subscription[]>([]);
 const providers = ref({ stripe: false, mercadopago: false });
 const confirmDelete = ref(false);
-const toasts = ref<{ id: number; text: string; kind: "ok" | "err" }[]>([]);
+const toasts = ref<ToastItem[]>([]);
 let toastId = 0;
-function toast(text: string, kind: "ok" | "err" = "ok") {
+function toast(text: string, kind: "ok" | "err" = "ok", actionLabel?: string, action?: () => void) {
   const id = ++toastId;
-  toasts.value.push({ id, text, kind });
-  setTimeout(() => { toasts.value = toasts.value.filter((x) => x.id !== id); }, 4200);
+  toasts.value.push({ id, text, kind, actionLabel, action });
+  setTimeout(() => { toasts.value = toasts.value.filter((x) => x.id !== id); }, 6000);
 }
+function dismissToast(id: number) { toasts.value = toasts.value.filter((x) => x.id !== id); }
 
 const statusLabel = (s: string) => ({
   autorizada: t.value.authorized, cancelada: t.value.cancelled,
@@ -116,12 +120,12 @@ async function loadBilling() {
   providers.value = data.providers;
   if (user.value) user.value.plan = data.plan;
 }
-async function openNote(id: number, closeDrawer = true) {
+async function openNote(id: number, showDetail = true) {
   selectedId.value = id;
   const data = await api.note(id);
   selectedData.value = data.note.data;
   selectedEvents.value = data.events;
-  if (closeDrawer) drawerOpen.value = false;
+  if (showDetail) { mobileDetail.value = true; tab.value = "notes"; }
 }
 async function enterApp() {
   const data = await api.me();
@@ -184,8 +188,15 @@ async function onImport(event: Event) {
       "xml-entities": t.value.xmlEntities, "xml-too-large": t.value.xmlTooLarge,
     };
     for (const r of results) {
-      if (r.ok) toast(`${r.filename}: ${t.value.importedOk}${r.status ? ` · ${statusLabel(r.status) === r.status ? r.status : statusLabel(r.status)}` : ""}`);
-      else toast(`${r.filename}: ${reasons[r.error ?? ""] ?? t.value.invalidXml}`, "err");
+      if (r.ok) {
+        const noteId = r.noteId;
+        toast(
+          `${r.filename}: ${t.value.importedOk}${r.status ? ` · ${statusLabel(r.status) === r.status ? r.status : statusLabel(r.status)}` : ""}`,
+          "ok",
+          noteId ? t.value.viewImported : undefined,
+          noteId ? () => { void openNote(noteId); } : undefined,
+        );
+      } else toast(`${r.filename}: ${reasons[r.error ?? ""] ?? t.value.invalidXml}`, "err");
     }
     await loadNotes(); await loadReport();
     const firstOk = results.find((r) => r.ok && r.noteId);
@@ -231,7 +242,7 @@ async function onDeleteNote() {
   confirmDelete.value = false;
   selectedId.value = null; selectedData.value = null;
   await loadNotes(); await loadReport();
-  toast(t.value.deleteNote);
+  toast(t.value.deleted, "ok", t.value.importNotes, () => importInput.value?.click());
 }
 
 function exportUrl(format: string, kind: string): string {
@@ -248,23 +259,53 @@ async function logout() {
 }
 function goTab(next: Tab) {
   tab.value = next;
-  drawerOpen.value = next === "notes" ? drawerOpen.value : false;
+  if (next !== "notes") mobileDetail.value = false;
   if (next === "report") void loadReport();
   if (next === "plans") void loadBilling();
 }
 onMounted(async () => {
   try { await enterApp(); } catch { if (!resetToken.value) view.value = "landing"; }
 });
-const windowPrint = () => window.print();
-const dayLabel = (iso: string) => iso ? new Date(iso).toLocaleDateString(tag.value) : "—";
+const dayLabel = (iso: string) => iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(tag.value) : "—";
+const activeFilterCount = computed(() =>
+  (statusFilter.value ? 1 : 0) + (fromDate.value ? 1 : 0) + (toDate.value ? 1 : 0) + (sort.value !== "recent" ? 1 : 0));
+const filterChips = computed(() => {
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+  if (statusFilter.value) chips.push({ key: "status", label: statusLabel(statusFilter.value), clear: () => { statusFilter.value = ""; } });
+  if (fromDate.value) chips.push({ key: "from", label: `${t.value.from} ${dayLabel(fromDate.value)}`, clear: () => { fromDate.value = ""; } });
+  if (toDate.value) chips.push({ key: "to", label: `${t.value.to} ${dayLabel(toDate.value)}`, clear: () => { toDate.value = ""; } });
+  if (sort.value !== "recent") chips.push({ key: "sort", label: sortOptions.value.find((o) => o.value === sort.value)?.label ?? sort.value, clear: () => { sort.value = "recent"; } });
+  return chips;
+});
+function downloadExport(format: string, kind: string) {
+  const a = document.createElement("a");
+  a.href = exportUrl(format, kind);
+  a.download = "";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function onExport(format: string, kind: string) {
+  downloadExport(format, kind);
+  menuOpen.value = false;
+  if (kind === "notes") toast(t.value.exported, "ok", t.value.exportItemsCsv, () => downloadExport("csv", "items"));
+  else toast(t.value.exported, "ok", t.value.print, () => window.print());
+}
+const windowPrint = () => { menuOpen.value = false; window.print(); };
 </script>
 
 <template>
-  <header class="topbar" :class="{ dark: view !== 'app' }">
+  <header class="topbar">
     <button type="button" class="brand" @click="view = user ? 'app' : 'landing'">
       <span class="brand-mark" aria-hidden="true">K</span> Kevlo
     </button>
-    <span class="tagline">{{ t.tagline }}</span>
+    <span v-if="view !== 'app'" class="tagline">{{ t.tagline }}</span>
+    <nav v-if="view === 'app'" class="top-nav" :aria-label="t.notes">
+      <button type="button" :class="{ active: tab === 'notes' }" @click="goTab('notes')">{{ t.sheet }}</button>
+      <button type="button" :class="{ active: tab === 'report' }" @click="goTab('report')">{{ t.report }}</button>
+      <button type="button" :class="{ active: tab === 'plans' }" @click="goTab('plans')">{{ t.plans }}</button>
+      <button type="button" :class="{ active: tab === 'company' }" @click="goTab('company')">{{ t.company }}</button>
+    </nav>
     <div class="top-actions">
       <Picker :model-value="locale" label="Idioma" :options="localeOptions" @update:model-value="setLocale" />
       <button v-if="user" type="button" class="logout" @click="logout">{{ t.logout }}</button>
@@ -279,31 +320,48 @@ const dayLabel = (iso: string) => iso ? new Date(iso).toLocaleDateString(tag.val
   <AuthPanel v-else-if="view === 'auth'" :t="t" :mode="authMode" :error="authError" :notice="authNotice"
     @submit="onAuthSubmit" @mode="(m) => { authMode = m; authError = ''; authNotice = ''; }" />
 
-  <main v-else class="app">
-    <aside class="stack" :class="{ open: drawerOpen }" :aria-label="t.notes">
+  <main v-else class="app" :class="{ detail: mobileDetail && tab === 'notes', panel: tab !== 'notes' }">
+    <aside class="stack" :aria-label="t.notes">
       <div class="stack-head">
         <h2>{{ t.notes }}</h2>
-        <p>{{ totals.count }} {{ t.notesCount }} · {{ money(totals.totalCents, tag) }}</p>
-        <p class="usage">{{ usage.used }}/{{ usage.limit }} {{ t.usage }}</p>
+        <p>{{ totals.count }} {{ t.notesCount }} · {{ money(totals.totalCents, tag) }} · {{ usage.used }}/{{ usage.limit }} {{ t.usage }}</p>
       </div>
       <label v-if="company" class="import-btn">
         {{ importing ? t.importing : t.importNotes }}
-        <input type="file" accept=".xml,text/xml,application/xml" multiple class="sr" @change="onImport">
+        <input ref="importInput" type="file" accept=".xml,text/xml,application/xml" multiple class="sr" @change="onImport">
       </label>
-      <p v-if="company" class="hint">{{ t.importHint }} <InfoTip :text="t.infoImport" :label="t.importNotes" /></p>
-      <label v-if="company" class="search">
-        <span class="sr-label">{{ t.search }}</span>
-        <input v-model="search" type="search" :placeholder="t.search">
-      </label>
-      <ul v-if="company" class="note-list">
+      <div v-if="company" class="search-row">
+        <label class="search">
+          <span class="sr-label">{{ t.search }}</span>
+          <input v-model="search" type="search" :placeholder="t.search">
+        </label>
+        <div class="filters-wrap">
+          <button type="button" class="filters-btn" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">
+            {{ t.filters }}<span v-if="activeFilterCount" class="filters-count">{{ activeFilterCount }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div v-if="filtersOpen" class="filters-pop">
+            <Picker v-model="statusFilter" :label="t.status" :options="statusOptions" />
+            <CalendarField v-model="fromDate" :label="t.from" :locale-tag="tag" />
+            <CalendarField v-model="toDate" :label="t.to" :locale-tag="tag" />
+            <Picker v-model="sort" :label="t.sortBy" :options="sortOptions" />
+            <button type="button" class="link" @click="clearFilters">{{ t.clearFilters }}</button>
+          </div>
+        </div>
+      </div>
+      <ul v-if="filterChips.length" class="chips">
+        <li v-for="chip in filterChips" :key="chip.key">
+          <button type="button" class="chip" @click="chip.clear()">{{ chip.label }} <span aria-hidden="true">×</span></button>
+        </li>
+      </ul>
+      <ul v-if="company && notes.length" class="note-list">
         <li v-for="note in notes" :key="note.id">
-          <button type="button" class="note-card" :class="{ active: note.id === selectedId }" @click="openNote(note.id); tab = 'notes'">
+          <button type="button" class="note-card" :class="{ active: note.id === selectedId }" @click="openNote(note.id)">
             <span class="note-top">
               <strong>Nº {{ note.numero }}</strong>
               <Stamp :status="note.status" :label="statusLabel(note.status)" />
             </span>
             <span class="note-name">{{ note.emitName }}</span>
-            <span class="note-sub">{{ formatDoc(note.emitDoc) }} → {{ note.destName }}</span>
             <span class="note-bottom">
               <span>{{ dayLabel(note.issuedAt) }}</span>
               <strong>{{ money(note.totalCents, tag) }}</strong>
@@ -312,186 +370,206 @@ const dayLabel = (iso: string) => iso ? new Date(iso).toLocaleDateString(tag.val
         </li>
       </ul>
       <p v-if="!company" class="empty">{{ t.companyTitle }}</p>
-      <p v-else-if="!notes.length" class="empty">{{ search || statusFilter || fromDate || toDate ? t.emptyFilter : t.emptyNotes }}</p>
+      <div v-else-if="!notes.length" class="empty">
+        <p>{{ search || statusFilter || fromDate || toDate ? t.emptyFilter : t.emptyNotes }}</p>
+        <label v-if="!(search || statusFilter || fromDate || toDate)" class="import-btn empty-cta">
+          {{ importing ? t.importing : t.importYours }}
+          <input type="file" accept=".xml,text/xml,application/xml" multiple class="sr" @change="onImport">
+        </label>
+        <button v-else type="button" class="link" @click="clearFilters">{{ t.clearFilters }}</button>
+      </div>
     </aside>
 
     <section class="document">
       <template v-if="tab === 'notes'">
-        <NoteSheet v-if="selectedData" :data="selectedData" :events="selectedEvents" :t="t" :tag="tag"
-          :company-name="company?.name ?? ''"
-          :logo-url="company?.hasLogo ? `/api/companies/${company.id}/logo` : null"
-          :status-label="statusLabel(selectedData.status)" />
+        <div v-if="selectedData" class="sheet-column">
+          <div class="sheet-bar">
+            <button type="button" class="back-btn" @click="mobileDetail = false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+              {{ t.back }}
+            </button>
+            <div class="menu-wrap">
+              <button type="button" class="menu-btn" :aria-label="t.actions" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </button>
+              <div v-if="menuOpen" class="menu-pop" role="menu" :aria-label="t.actions">
+                <button type="button" role="menuitem" @click="onExport('csv', 'notes')">{{ t.exportCsv }}</button>
+                <button type="button" role="menuitem" @click="onExport('json', 'notes')">{{ t.exportJson }}</button>
+                <button type="button" role="menuitem" @click="onExport('csv', 'items')">{{ t.exportItemsCsv }}</button>
+                <button type="button" role="menuitem" @click="onExport('json', 'items')">{{ t.exportItemsJson }}</button>
+                <button type="button" role="menuitem" @click="windowPrint">{{ t.print }}</button>
+                <button type="button" role="menuitem" class="danger" @click="menuOpen = false; confirmDelete = true">{{ t.deleteNote }}</button>
+              </div>
+            </div>
+          </div>
+          <NoteSheet :data="selectedData" :events="selectedEvents" :t="t" :tag="tag"
+            :company-name="company?.name ?? ''"
+            :logo-url="company?.hasLogo ? `/api/companies/${company.id}/logo` : null"
+            :status-label="statusLabel(selectedData.status)" />
+        </div>
         <p v-else class="empty-doc">{{ t.selectNote }}</p>
       </template>
-      <Panels v-else :t="t" :tag="tag" :tab="tab" :report="report" :plan="user?.plan ?? 'free'"
-        :subscriptions="subscriptions" :providers="providers" :company="company"
-        :status-label="statusLabel" @checkout="onCheckout" @save-company="onSaveCompany" />
+      <div v-else class="sheet-column">
+        <Panels :t="t" :tag="tag" :tab="tab" :report="report" :plan="user?.plan ?? 'free'"
+          :subscriptions="subscriptions" :providers="providers" :company="company"
+          :status-label="statusLabel" @checkout="onCheckout" @save-company="onSaveCompany" />
+      </div>
     </section>
 
-    <aside class="inspector" :aria-label="t.report">
-      <nav class="tabs">
-        <button type="button" :class="{ active: tab === 'notes' }" @click="goTab('notes')">{{ t.sheet }}</button>
-        <button type="button" :class="{ active: tab === 'report' }" @click="goTab('report')">{{ t.report }}</button>
-        <button type="button" :class="{ active: tab === 'plans' }" @click="goTab('plans')">{{ t.plans }}</button>
-        <button type="button" :class="{ active: tab === 'company' }" @click="goTab('company')">{{ t.company }}</button>
-      </nav>
-      <div class="filters">
-        <Picker v-model="statusFilter" :label="t.status" :options="statusOptions" />
-        <CalendarField v-model="fromDate" :label="t.from" :locale-tag="tag" />
-        <CalendarField v-model="toDate" :label="t.to" :locale-tag="tag" />
-        <Picker v-model="sort" :label="t.sortRecent" :options="sortOptions" />
-        <button type="button" class="link" @click="clearFilters">{{ t.clearFilters }}</button>
-      </div>
-      <div class="period">
-        <p>{{ t.periodTotal }}</p>
-        <strong>{{ money(totals.totalCents, tag) }}</strong>
-        <span>{{ totals.count }} {{ t.notesCount }}</span>
-      </div>
-      <div class="exports">
-        <a :href="exportUrl('csv', 'notes')" download>{{ t.exportCsv }}</a>
-        <a :href="exportUrl('json', 'notes')" download>{{ t.exportJson }}</a>
-        <a :href="exportUrl('csv', 'items')" download>{{ t.exportItemsCsv }}</a>
-        <a :href="exportUrl('json', 'items')" download>{{ t.exportItemsJson }}</a>
-        <button v-if="selectedData" type="button" @click="windowPrint">{{ t.print }}</button>
-        <button v-if="selectedData" type="button" class="danger-link" @click="confirmDelete = true">{{ t.deleteNote }}</button>
-      </div>
-    </aside>
-
     <nav class="bottom-bar">
-      <button type="button" :class="{ active: drawerOpen }" @click="drawerOpen = !drawerOpen; tab = 'notes'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>{{ t.notes }}</button>
-      <button type="button" :class="{ active: tab === 'notes' && !drawerOpen }" @click="goTab('notes'); drawerOpen = false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>{{ t.sheet }}</button>
+      <button type="button" :class="{ active: tab === 'notes' && !mobileDetail }" @click="goTab('notes'); mobileDetail = false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>{{ t.notes }}</button>
       <button type="button" :class="{ active: tab === 'report' }" @click="goTab('report')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>{{ t.report }}</button>
       <button type="button" :class="{ active: tab === 'plans' }" @click="goTab('plans')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>{{ t.plans }}</button>
       <button type="button" :class="{ active: tab === 'company' }" @click="goTab('company')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 8h3M8 12h3M8 16h3"/></svg>{{ t.company }}</button>
     </nav>
+    <div v-if="filtersOpen || menuOpen" class="pop-backdrop" @click="filtersOpen = false; menuOpen = false" />
   </main>
 
   <Modal v-if="confirmDelete" :title="t.deleteConfirmTitle" :body="t.deleteConfirmBody"
     :cancel-label="t.cancel" :confirm-label="t.confirmDelete"
     @cancel="confirmDelete = false" @confirm="onDeleteNote" />
-  <Toasts :items="toasts" />
+  <Toasts :items="toasts" @dismiss="dismissToast" />
 </template>
-
 
 <style scoped>
 .topbar {
-  display: flex; align-items: center; gap: 14px; padding: 8px 20px; min-height: 48px;
+  display: flex; align-items: center; gap: 18px; padding: 8px 20px; min-height: 48px;
   background: #FFFFFF; color: #1A1D21; border-bottom: 1px solid #E3E6EA; position: relative; z-index: 60;
 }
-
 .brand { white-space: nowrap; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: inherit; cursor: pointer; padding: 4px; min-height: 32px; display: inline-flex; align-items: center; gap: 8px; }
-.brand-mark { width: 24px; height: 24px; background: #4C2A73; color: #fff; display: grid; place-items: center; font-size: 13px; border-radius: 5px; }
+.brand-mark { width: 24px; height: 24px; background: #1A1D21; color: #fff; display: grid; place-items: center; font-size: 13px; border-radius: 5px; box-shadow: inset 0 -2px 0 #4C2A73; }
 .tagline { color: #5F6B7A; font-size: 13px; }
-
+.top-nav { display: flex; gap: 2px; }
+.top-nav button {
+  min-height: 36px; border: 0; background: transparent; padding: 6px 12px;
+  font: inherit; font-size: 13px; font-weight: 500; color: #5F6B7A; cursor: pointer;
+}
+.top-nav button:hover { color: #1A1D21; }
+.top-nav button.active { color: #1A1D21; font-weight: 600; box-shadow: inset 0 -2px 0 #4C2A73; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .top-actions :deep(.picker-label) { display: none; }
 .logout, .enter {
-  min-height: 32px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-  border: 1px solid #D0D5DD; background: #FFFFFF; color: #1A1D21; font-weight: 500;
+  min-height: 32px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  border: 1px solid #D0D5DD; background: #FFFFFF; color: #1A1D21;
 }
 .logout:hover, .enter:hover { background: #F2F4F7; }
 .app {
-  display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; gap: 0;
+  display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0;
   min-height: calc(100dvh - 48px); background: #F7F8FA; color: #1A1D21;
 }
 .stack {
-  border-right: 1px solid #E3E6EA; padding: 16px 14px 80px; display: grid; gap: 10px;
+  border-right: 1px solid #E3E6EA; padding: 18px 16px 32px; display: grid; gap: 12px;
   align-content: start; max-height: calc(100dvh - 48px); overflow-y: auto; background: #FFFFFF;
 }
-.stack-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
-.stack-head p { margin: 4px 0 0; color: #5F6B7A; font-size: 13px; font-variant-numeric: tabular-nums; }
-.usage { font-weight: 500; color: #5F6B7A !important; }
+.stack-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.stack-head p { margin: 4px 0 0; color: #5F6B7A; font-size: 12px; font-variant-numeric: tabular-nums; }
 .import-btn {
-  display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 16px; font-size: 13px;
-  background: #4C2A73; color: #fff; border-radius: 6px; font-weight: 600; cursor: pointer; text-align: center;
+  display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; font-size: 14px;
+  background: #1A1D21; color: #fff; border-radius: 6px; font-weight: 600; cursor: pointer; text-align: center;
 }
-.import-btn:hover { background: #3A1F5C; }
-.hint { margin: 0; font-size: 12px; color: #5F6B7A; line-height: 1.45; }
+.import-btn:hover { background: #344054; }
+.search-row { display: flex; gap: 8px; align-items: start; }
+.search { flex: 1; min-width: 0; }
 .search input {
-  width: 100%; min-height: 32px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 6px;
+  width: 100%; min-height: 36px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 6px;
   font: inherit; font-size: 13px; background: #FFFFFF; color: #1A1D21; box-sizing: border-box;
 }
 .search input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; }
 .sr, .sr-label { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.filters-wrap { position: relative; flex: none; z-index: 70; }
+.filters-btn {
+  min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+  background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 6px; color: #1A1D21;
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.filters-btn:hover { background: #F2F4F7; }
+.filters-count {
+  min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center;
+  background: #4C2A73; color: #fff; border-radius: 6px; font-size: 11px; font-weight: 600;
+}
+.filters-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 70; width: 264px;
+  display: grid; gap: 12px; padding: 14px; background: #FFFFFF;
+  border: 1px solid #D0D5DD; border-radius: 6px; box-shadow: 0 4px 12px rgb(26 29 33 / .10);
+}
+.link { border: 0; background: none; color: #4C2A73; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; justify-self: start; padding: 6px 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 28px; padding: 0 10px; border: 1px solid #D0D5DD; border-radius: 6px; background: #F7F8FA;
+  font: inherit; font-size: 12px; font-weight: 500; color: #1A1D21; cursor: pointer;
+}
+.chip:hover { background: #F2F4F7; }
 .note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid #E3E6EA; }
 .note-card {
   width: 100%; text-align: left; background: #FFFFFF; border: 0; border-bottom: 1px solid #E3E6EA;
-  border-radius: 0; padding: 10px 8px; position: relative;
-  font: inherit; color: #1A1D21; cursor: pointer; display: grid; gap: 4px; box-sizing: border-box;
+  border-radius: 0; padding: 10px 8px; font: inherit; color: #1A1D21; cursor: pointer;
+  display: grid; gap: 3px; box-sizing: border-box;
 }
 .note-card:hover { background: #FAFBFC; }
 .note-card.active { background: #F2F4F7; box-shadow: inset 2px 0 0 #4C2A73; }
-.note-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.note-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
 .note-top :deep(.stamp) { font-size: 11px; }
-.note-name { font-weight: 600; font-size: 13px; line-height: 1.3; }
-.note-sub { font-size: 12px; color: #5F6B7A; line-height: 1.4; }
-.note-bottom { display: flex; justify-content: space-between; font-size: 13px; color: #5F6B7A; font-variant-numeric: tabular-nums; }
-.note-bottom strong { color: #1A1D21; }
-.empty { color: #5F6B7A; line-height: 1.55; font-size: 13px; padding: 16px 8px; }
-.document { padding: 20px 24px 80px; min-width: 0; max-height: calc(100dvh - 48px); overflow-y: auto; }
+.note-name { font-weight: 600; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-bottom { display: flex; justify-content: space-between; font-size: 12px; color: #5F6B7A; font-variant-numeric: tabular-nums; }
+.note-bottom strong { color: #1A1D21; font-size: 13px; }
+.empty { color: #5F6B7A; line-height: 1.55; font-size: 13px; padding: 24px 8px; display: grid; gap: 14px; justify-items: start; }
+.empty p { margin: 0; }
+.empty-cta { justify-self: stretch; }
+.document { padding: 20px 24px 48px; min-width: 0; max-height: calc(100dvh - 48px); overflow-y: auto; }
+.sheet-column { max-width: 820px; margin: 0 auto; }
+.sheet-bar { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 8px; }
+.back-btn {
+  display: none; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px 0 4px;
+  border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: #1A1D21; cursor: pointer;
+}
+.menu-wrap { position: relative; margin-left: auto; z-index: 70; }
+.menu-btn {
+  width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #D0D5DD;
+  border-radius: 6px; background: #FFFFFF; color: #1A1D21; cursor: pointer;
+}
+.menu-btn:hover { background: #F2F4F7; }
+.menu-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 70; width: 248px; padding: 4px;
+  display: grid; background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(26 29 33 / .10);
+}
+.menu-pop a, .menu-pop button {
+  min-height: 36px; display: flex; align-items: center; padding: 0 12px; border: 0; border-radius: 4px;
+  background: none; color: #1A1D21; font: inherit; font-size: 13px; font-weight: 500;
+  text-decoration: none; cursor: pointer; text-align: left;
+}
+.menu-pop a:hover, .menu-pop button:hover { background: #F2F4F7; }
+.menu-pop .danger { color: #B42318; border-top: 1px solid #E3E6EA; border-radius: 0 0 4px 4px; margin-top: 4px; }
 .empty-doc { color: #5F6B7A; font-size: 13px; padding: 40px 0; text-align: center; }
-.inspector {
-  border-left: 1px solid #E3E6EA; padding: 16px 14px 80px; display: grid; gap: 16px;
-  align-content: start; max-height: calc(100dvh - 48px); overflow-y: auto; background: #FFFFFF;
-}
-.tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid #E3E6EA; }
-.tabs button {
-  min-height: 32px; border: 0; background: transparent; border-radius: 0; padding: 6px 10px;
-  font: inherit; font-weight: 500; font-size: 13px; color: #5F6B7A; cursor: pointer;
-}
-.tabs button:hover { color: #1A1D21; }
-.tabs button.active { color: #1A1D21; font-weight: 600; box-shadow: inset 0 -2px 0 #4C2A73; }
-.filters { display: grid; gap: 12px; }
-.link { border: 0; background: none; color: #4C2A73; font: inherit; font-weight: 500; cursor: pointer; justify-self: start; padding: 6px 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
-.period { padding: 12px 0 0; color: #1A1D21; border-top: 1px solid #E3E6EA; display: grid; gap: 3px; }
-.period p { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #5F6B7A; font-weight: 600; }
-.period strong { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.period span { color: #5F6B7A; font-size: 13px; }
-.exports { display: grid; gap: 8px; }
-.exports a, .exports button {
-  min-height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px;
-  border: 1px solid #D0D5DD; background: #FFFFFF; color: #1A1D21; font: inherit; font-weight: 500;
-  font-size: 13px; text-decoration: none; cursor: pointer; text-align: left;
-}
-.exports a:hover, .exports button:hover { background: #F2F4F7; }
-.exports .danger-link { color: #B42318; }
 .bottom-bar { display: none; }
-@media (max-width: 1180px) {
-  .app { grid-template-columns: 300px minmax(0, 1fr); }
-  .inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #E3E6EA; max-height: none; }
-  .document { max-height: none; }
-  .stack { max-height: none; }
-}
+.pop-backdrop { position: fixed; inset: 0; z-index: 65; }
+.filters-pop, .menu-pop { z-index: 70; }
 @media (max-width: 760px) {
-  .tagline { display: none; }
-  .enter, .logout { padding: 0 10px; font-size: 13px; }
+  .tagline, .top-nav { display: none; }
+  .enter, .logout { padding: 0 10px; }
   .topbar { padding: 8px 12px; gap: 8px; }
-  .app { grid-template-columns: minmax(0, 1fr); padding-bottom: 76px; }
-  .stack {
-    position: fixed; left: 0; right: 0; bottom: 64px; z-index: 70; max-height: 72dvh;
-    border-right: 0; border-top: 1px solid #E3E6EA; border-radius: 6px 6px 0 0; background: #FFFFFF;
-    transform: translateY(calc(100% + 80px)); transition: transform .25s ease-out;
-    box-shadow: 0 -4px 16px rgb(26 29 33 / .12); padding-bottom: 24px;
-  }
-  .stack.open { transform: translateY(0); }
-  .document { padding: 14px 12px; }
-  .inspector { padding: 16px 12px 24px; }
+  .app { grid-template-columns: minmax(0, 1fr); padding-bottom: 68px; }
+  .stack { border-right: 0; max-height: none; overflow: visible; padding: 16px 14px 24px; }
+  .document { display: none; padding: 12px 12px 24px; max-height: none; overflow: visible; }
+  .app.detail .stack, .app.panel .stack { display: none; }
+  .app.detail .document, .app.panel .document { display: block; }
+  .back-btn { display: inline-flex; }
+  .filters-pop { width: min(264px, calc(100vw - 28px)); }
   .bottom-bar {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
     z-index: 80; background: #FFFFFF; border-top: 1px solid #E3E6EA; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
   .bottom-bar button {
     min-height: 52px; border: 0; background: none; color: #5F6B7A; font: inherit;
-    font-size: 11px; font-weight: 500; cursor: pointer; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; font-weight: 500; cursor: pointer; padding: 4px 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   }
-  .bottom-bar button.active { color: #4C2A73; font-weight: 600; box-shadow: inset 0 2px 0 #4C2A73; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stack { transition: none; }
+  .bottom-bar button.active { color: #1A1D21; font-weight: 600; box-shadow: inset 0 2px 0 #4C2A73; }
 }
 @media print {
-  .topbar, .stack, .inspector, .bottom-bar { display: none !important; }
+  .topbar, .stack, .bottom-bar, .sheet-bar { display: none !important; }
   .app { display: block; background: #fff; }
-  .document { padding: 0; max-height: none; overflow: visible; }
+  .document { display: block !important; padding: 0; max-height: none; overflow: visible; }
+  .sheet-column { max-width: none; }
 }
 </style>
