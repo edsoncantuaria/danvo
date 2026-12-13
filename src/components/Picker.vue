@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { ref } from "vue";
-const props = defineProps<{ label: string; modelValue: string; options: { value: string; label: string }[] }>();
+const props = defineProps<{ label: string; modelValue: string; options: { value: string; label: string; flag?: string; code?: string }[] }>();
+const current = () => props.options.find((o) => o.value === props.modelValue);
 const emit = defineEmits<{ "update:modelValue": [string] }>();
 const open = ref(false);
 function choose(v: string) { emit("update:modelValue", v); open.value = false; }
 </script>
 <template>
-  <div class="picker">
-    <span class="picker-label">{{ label }}</span>
-    <button type="button" class="picker-btn" :aria-expanded="open" @click="open = !open">
-      {{ options.find((o) => o.value === props.modelValue)?.label ?? label }}
+  <div class="picker" :class="{ 'picker-flag': current()?.flag }">
+    <span v-if="!current()?.flag" class="picker-label">{{ label }}</span>
+    <button type="button" class="picker-btn" :aria-expanded="open"
+      :aria-label="current()?.flag ? `${label}: ${current()?.code}, ${current()?.label}` : undefined" @click="open = !open">
+      <span v-if="current()?.flag" class="picker-flag-val">
+        <img class="flag" :src="current()?.flag" alt="" width="20" height="15" />{{ current()?.code }}
+      </span>
+      <template v-else>{{ current()?.label ?? label }}</template>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <ul v-if="open" class="picker-list" role="listbox" :aria-label="label">
       <li v-for="o in options" :key="o.value">
-        <button type="button" role="option" :aria-selected="o.value === modelValue" :class="{ active: o.value === modelValue }" @click="choose(o.value)">{{ o.label }}</button>
+        <button type="button" role="option" :aria-selected="o.value === modelValue" :class="{ active: o.value === modelValue }" @click="choose(o.value)">
+          <img v-if="o.flag" class="flag" :src="o.flag" alt="" width="20" height="15" />{{ o.label }}
+          <svg v-if="o.flag && o.value === modelValue" class="picker-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+        </button>
       </li>
     </ul>
   </div>
@@ -38,4 +46,9 @@ function choose(v: string) { emit("update:modelValue", v); open.value = false; }
   font: inherit; font-size: 13px; color: #1A1D21; text-align: left; cursor: pointer;
 }
 .picker-list button:hover, .picker-list button.active { background: #F2F4F7; }
+.flag { width: 20px; height: 15px; border-radius: 3px; border: 1px solid #D0D5DD; object-fit: cover; flex: none; }
+.picker-flag-val { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.picker-flag .picker-list { left: auto; right: 0; width: 208px; }
+.picker-flag .picker-list button { display: flex; align-items: center; gap: 10px; }
+.picker-check { margin-left: auto; }
 </style>

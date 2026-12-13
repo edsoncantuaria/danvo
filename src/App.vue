@@ -80,7 +80,9 @@ const sortOptions = computed(() => [
   { value: "number", label: t.value.sortNumber },
 ]);
 const localeOptions = [
-  { value: "pt", label: "Português" }, { value: "en", label: "English" }, { value: "es", label: "Español" },
+  { value: "pt", label: "Português (Brasil)", flag: "/flags/br.svg", code: "PT" },
+  { value: "en", label: "English", flag: "/flags/us.svg", code: "EN" },
+  { value: "es", label: "Español", flag: "/flags/es.svg", code: "ES" },
 ];
 function setLocale(v: string) { locale.value = v as Locale; }
 
