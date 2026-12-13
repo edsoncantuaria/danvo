@@ -68,10 +68,10 @@ input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; border-co
 .error { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #B42318; border-left: 2px solid #B42318; border-radius: 5px; font-size: 13px; line-height: 1.45; }
 .notice { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #1A1D21; border-left: 2px solid #067647; border-radius: 5px; font-size: 13px; line-height: 1.45; }
 .submit {
-  min-height: 32px; border: 0; border-radius: 6px; background: #4C2A73; color: #fff;
+  min-height: 32px; border: 0; border-radius: 6px; background: #1A1D21; color: #fff;
   font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
 }
-.submit:hover { background: #3A1F5C; }
+.submit:hover { background: #344054; }
 nav { display: flex; gap: 8px; flex-wrap: wrap; }
 nav button {
   border: 0; background: none; color: #4C2A73; font: inherit; font-weight: 500; font-size: 13px;

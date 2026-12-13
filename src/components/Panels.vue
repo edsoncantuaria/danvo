@@ -194,10 +194,10 @@ th.num { text-align: right; }
 }
 .field input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; }
 .primary {
-  min-height: 32px; border: 0; border-radius: 6px; background: #4C2A73; font-size: 13px; color: #fff;
+  min-height: 32px; border: 0; border-radius: 6px; background: #1A1D21; font-size: 13px; color: #fff;
   font: inherit; font-weight: 600; cursor: pointer; padding: 0 22px; justify-self: start;
 }
-.primary:hover { background: #3A1F5C; }
+.primary:hover { background: #344054; }
 .subs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .subs li { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 12px; background: #FFFFFF; border: 1px solid #E3E6EA; border-radius: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .subs button { min-height: 32px; padding: 0 12px; border-radius: 5px; border: 1px solid #D0D5DD; background: #FFFFFF; color: #1A1D21; font: inherit; font-weight: 500; cursor: pointer; }

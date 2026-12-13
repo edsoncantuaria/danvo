@@ -59,6 +59,6 @@ function pick(day: string) { emit("update:modelValue", day); open.value = false;
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .cal-grid button { min-height: 32px; border: 0; border-radius: 5px; background: none; cursor: pointer; font: inherit; font-size: 13px; color: #1A1D21; font-variant-numeric: tabular-nums; }
 .cal-grid button:hover { background: #F2F4F7; }
-.cal-grid button.active { background: #4C2A73; color: #fff; font-weight: 600; }
+.cal-grid button.active { background: #1A1D21; color: #fff; font-weight: 600; }
 .cal-clear { margin-top: 8px; width: 100%; font-size: 13px; }
 </style>

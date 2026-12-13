@@ -32,13 +32,13 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
   await page.getByRole("button", { name: "Criar minha empresa" }).click();
 
   await expect(page.getByText("Importar minhas notas").first()).toBeVisible();
-  await page.locator(".import-btn input").setInputFiles([
+  await page.locator(".import-btn input").first().setInputFiles([
     fixture("nfe-1042.xml"), fixture("nfe-87.xml"), fixture("evento-cancelamento-87.xml"),
   ]);
   await expect(page.getByText(/entrou na minha pilha/).first()).toBeVisible();
 
   await expect(page.getByRole("heading", { name: /Distribuidora Horizonte/ })).toBeVisible();
-  await expect(page.getByText("Caixa organizadora 30L tampa violeta")).toBeVisible();
+  await expect(page.getByText("Caixa organizadora 30L tampa violeta").first()).toBeVisible();
   await expect(page.getByText("3526 1211 2223 3300")).toBeVisible();
   await expect(page.getByText(/dígito verificador confere/)).toBeVisible();
   await expect(page.getByText("R$ 2.675,80").first()).toBeVisible();
@@ -52,12 +52,31 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
   await page.getByPlaceholder(/Buscar por número/).fill("");
   await expect(stack).toHaveCount(2);
 
+  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator(".filters-pop").getByRole("button", { name: "Todos os status" }).click();
+  await page.locator(".filters-pop").getByRole("option", { name: "Cancelada", exact: true }).click();
+  await expect(stack).toHaveCount(1);
+  await page.locator(".filters-btn").click();
+  await page.locator(".chip").click();
+  await expect(stack).toHaveCount(2);
+
+  await page.locator(".note-card", { hasText: "Nº 1042" }).click();
+  await page.getByRole("button", { name: "Impostos", exact: true }).click();
+  await expect(page.getByText("Base ICMS")).toBeVisible();
+  await page.getByRole("button", { name: "Fiscal", exact: true }).click();
+  await expect(page.getByText(/135261200104201/)).toBeVisible();
+  await page.getByRole("button", { name: "Itens", exact: true }).click();
+  await expect(page.getByText("Caixa organizadora 30L tampa violeta").first()).toBeVisible();
+
   const csvDownload = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Exportar notas CSV" }).click();
+  await page.getByRole("button", { name: "Ações da folha" }).click();
+  await page.getByRole("menuitem", { name: "Exportar notas CSV" }).click();
   const csv = await csvDownload;
   expect(csv.suggestedFilename()).toBe("kevlo-notes.csv");
+  await expect(page.getByText("Exportação gerada")).toBeVisible();
   const jsonDownload = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Exportar itens JSON" }).click();
+  await page.getByRole("button", { name: "Ações da folha" }).click();
+  await page.getByRole("menuitem", { name: "Exportar itens JSON" }).click();
   expect((await jsonDownload).suggestedFilename()).toBe("kevlo-items.json");
 
   await page.getByRole("button", { name: "Relatório" }).first().click();
@@ -78,9 +97,11 @@ test("fluxo completo: cadastro, empresa com logo, lote, folha, busca, exportaç�
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: /Minhas notas/ }).last().click();
-  await expect(page.locator(".stack.open")).toBeVisible();
+  await expect(page.locator(".note-card").first()).toBeVisible();
   await page.locator(".note-card").first().click();
-  await expect(page.locator(".stack.open")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Voltar" })).toBeVisible();
+  await page.getByRole("button", { name: "Voltar" }).click();
+  await expect(page.locator(".note-card").first()).toBeVisible();
 
   expect(errors).toEqual([]);
 });

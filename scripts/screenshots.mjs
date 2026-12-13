@@ -84,13 +84,13 @@ try {
   writeFileSync("/tmp/kevlo-logo.png", PNG_1PX);
   await page.locator('input[type="file"]').first().setInputFiles("/tmp/kevlo-logo.png");
   await page.getByRole("button", { name: "Criar minha empresa" }).click();
-  await page.locator(".import-btn input").setInputFiles([
+  await page.locator(".import-btn input").first().setInputFiles([
     join(process.cwd(), "test", "fixtures", "nfe-1042.xml"),
     join(process.cwd(), "test", "fixtures", "nfe-87.xml"),
     join(process.cwd(), "test", "fixtures", "evento-cancelamento-87.xml"),
   ]);
   await page.getByRole("heading", { name: /Distribuidora Horizonte/ }).waitFor();
-  await page.waitForTimeout(4600);
+  await page.waitForTimeout(6800);
   await page.screenshot({ path: "capturas/folha-1440.png" });
 
   await page.getByRole("button", { name: "Relatório" }).first().click();
@@ -104,12 +104,12 @@ try {
     await page.screenshot({ path: `capturas/relatorio-${width}.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: /Folha/ }).last().click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: "capturas/folha-390.png" });
   await page.getByRole("button", { name: /Minhas notas/ }).last().click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "capturas/pilha-390.png" });
+  await page.locator(".note-card", { hasText: "Nº 1042" }).click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "capturas/folha-390.png" });
 
   await browser.close();
   copyFileSync("capturas/landing-1440.png", "docs/assets/landing-1440.png");
