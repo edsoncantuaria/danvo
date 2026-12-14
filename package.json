@@ -18,6 +18,7 @@
     "fixtures": "node scripts/gen-fixtures.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@hono/node-server": "^2.0.0",
     "fast-xml-parser": "^5.2.5",
