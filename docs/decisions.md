@@ -5,4 +5,4 @@
 - The access key check digit (mod 11) is verified on import; duplicates are detected per company by key.
 - Cancellation and correction-letter events can arrive before or after the invoice; a pending cancellation marks the invoice when it is imported later.
 - Plans limit invoices imported per calendar month per account. Checkout supports 1–12 installments and partial payment (pay part now, the rest later); the plan activates when the subscription is fully paid via signed webhook.
-- Identity: deep plum field on the landing, sober fiscal sheet (DANFE) with fine grid, access key in mono over neutral with barcode and a straight status chip; dense neutral app (light gray field, white surfaces) with violet only as accent. IBM Plex Sans is the single type family.
+- Identity: violet-magenta field `#3D1454` on the landing as a desk where fiscal sheets stack; the sheet (DANFE) carries the access-key barcode band and a rotated protocol stamp (authorized violet, cancelled magenta, awaiting dark amber, always icon+label); dense neutral app `#ECE9EF` with violet topbar and pink `#FF7A9E` contained in action/focus. Lexend is the single type family.

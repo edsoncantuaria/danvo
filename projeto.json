@@ -1,0 +1,29 @@
+{
+  "nome": "Kevlo",
+  "slug": "kevlo",
+  "descricao": "Importação de XML de NF-e em lote, leitura em folha fiscal DANFE com código de barras da chave, busca, relatório de impostos e exportação.",
+  "paleta": [
+    "#3D1454 campo-violeta-magenta",
+    "#270B38 campo-profundo",
+    "#FF7A9E rosa-sinal-acao",
+    "#ECE9EF app-fundo",
+    "#F8F7FA superficie",
+    "#17121D tinta",
+    "#5B2A86 autorizada-violeta",
+    "#A4133C cancelada-magenta",
+    "#8A5A00 aguardando-ambar-escuro"
+  ],
+  "fontes": [
+    "Lexend"
+  ],
+  "forma": "pilha de folhas fiscais com picote, faixa de código de barras da chave de acesso e carimbo de protocolo rotacionado, raio 4-12",
+  "navegacao": "documento central com pilha de folhas à esquerda e inspetor à direita; gaveta inferior e barra inferior no celular",
+  "anti_padrao": [
+    "hero em 2 colunas",
+    "grade de cards iguais",
+    "sidebar/topbar padrão",
+    "pastel dominante"
+  ],
+  "campo": "violeta-magenta profundo na landing; app neutro denso com topbar violeta e rosa contido em ação, foco e carimbo",
+  "layout": "Forma: pilha de folhas fiscais + carimbo rotacionado; Navegação: pilha/documento/inspetor; Campo: violeta #3D1454; animação-assinatura: folha sai da pilha e assenta sob o carimbo, reduced-motion troca direto"
+}

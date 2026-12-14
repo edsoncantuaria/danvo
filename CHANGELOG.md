@@ -1,5 +1,10 @@
 # Changelog
 
+## Diferenciação visual — 2026-12-13
+
+- Landing em campo violeta-magenta com pilha interativa de folhas fiscais (autorizada/cancelada/aguardando), carimbo de protocolo rotacionado e impostos somados na margem; fonte Lexend.
+- App com topbar violeta, ação rosa e carimbos de status na identidade declarada; capturas regeneradas e `projeto.json` criado.
+
 ## 1.0.0 — 2026-12-12
 
 - Importação de XML NF-e em lote (nfeProc, NFe e procEventoNFe), com validação da chave de acesso, duplicidade por chave e recusa de XML com entidades externas.
