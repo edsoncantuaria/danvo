@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
 import { money, PLANS } from "../../shared/core";
 import type { NoteData } from "../../shared/core";
 import type { Dict } from "../i18n";
 import NoteSheet from "./NoteSheet.vue";
 
-defineProps<{ t: Dict; tag: string }>();
+const props = defineProps<{ t: Dict; tag: string }>();
 const emit = defineEmits<{ start: []; plans: [] }>();
 
-const sample: NoteData = {
+const base: NoteData = {
   chave: "35261211222333000181550010000010421381204576", chaveValid: true,
   numero: "1042", serie: "1", model: "55", nature: "Venda de mercadoria",
   issuedAt: "2026-12-08T10:24:00-03:00", exitAt: "", status: "autorizada",
@@ -26,6 +27,37 @@ const sample: NoteData = {
   additionalInfo: "Documento fictício de exemplo. Sem valor fiscal.",
   taxInfo: "",
 };
+
+const samples: NoteData[] = [
+  base,
+  {
+    ...base, numero: "1041", status: "cancelada",
+    chave: "35261211222333000181550010000010411381204561",
+    protocol: "135261200104188", protocolReason: "Cancelamento homologado",
+    totals: { ...base.totals, totalCents: 189400, taxCents: 51230, icmsCents: 31040 },
+  },
+  {
+    ...base, numero: "1043", status: "aguardando",
+    chave: "35261211222333000181550010000010431381204583",
+    protocol: "", protocolAt: "", protocolReason: "",
+    totals: { ...base.totals, totalCents: 96420, taxCents: 26180, icmsCents: 15890 },
+  },
+];
+
+const selected = ref(0);
+const current = computed<NoteData>(() => samples[selected.value] ?? base);
+const statusLabel = computed(() => ({
+  autorizada: props.t.authorized,
+  cancelada: props.t.cancelled,
+  aguardando: props.t.waiting,
+  denegada: props.t.denied,
+}[current.value.status]));
+const labelOf = (s: NoteData) => ({
+  autorizada: props.t.authorized,
+  cancelada: props.t.cancelled,
+  aguardando: props.t.waiting,
+  denegada: props.t.denied,
+}[s.status]);
 </script>
 
 <template>
@@ -33,23 +65,47 @@ const sample: NoteData = {
     <section class="hero">
       <p class="kicker">Kevlo · NF-e XML</p>
       <h1>{{ t.heroTitle }}</h1>
-      <p class="sub">{{ t.heroSub }}</p>
-      <div class="actions">
-        <button type="button" class="cta" @click="emit('start')">{{ t.heroCta }}</button>
-        <button type="button" class="ghost" @click="emit('plans')">{{ t.heroSecond }}</button>
+      <div class="hero-row">
+        <p class="sub">{{ t.heroSub }}</p>
+        <div class="actions">
+          <button type="button" class="cta" @click="emit('start')">{{ t.heroCta }}</button>
+          <button type="button" class="ghost" @click="emit('plans')">{{ t.heroSecond }}</button>
+        </div>
       </div>
-      <p class="sample-label">{{ t.sampleLabel }}</p>
-      <div class="sample">
-        <NoteSheet :data="sample" :events="[]" :t="t" :tag="tag" company-name="Kevlo" :logo-url="null" :status-label="t.authorized" />
+
+      <p class="sample-label">{{ t.sampleLabel }} · {{ t.stackLabel }}</p>
+      <div class="pile-wrap">
+        <div class="pile-tabs" role="tablist" :aria-label="t.stackLabel">
+          <button
+            v-for="(s, i) in samples" :key="s.numero" type="button" role="tab"
+            :aria-selected="selected === i" :class="['pile-tab', s.status, { on: selected === i }]"
+            @click="selected = i"
+          >
+            <span class="tab-num">Nº {{ s.numero }}</span>
+            <span class="tab-status">{{ labelOf(s) }}</span>
+          </button>
+        </div>
+        <div class="pile">
+          <div class="sheet-back back-2" aria-hidden="true" />
+          <div class="sheet-back back-1" aria-hidden="true" />
+          <div :key="current.chave" class="sheet-front">
+            <NoteSheet :data="current" :events="[]" :t="t" :tag="tag" company-name="Kevlo" :logo-url="null" :status-label="statusLabel" />
+            <p class="tax-margin">
+              <span>{{ t.taxSum }}</span>
+              <strong>{{ money(current.totals.taxCents, tag) }}</strong>
+              <span class="tax-detail">ICMS {{ money(current.totals.icmsCents, tag) }}</span>
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="how">
       <h2>{{ t.howTitle }}</h2>
       <ol>
-        <li><strong>{{ t.how1t }}</strong><p>{{ t.how1 }}</p></li>
-        <li><strong>{{ t.how2t }}</strong><p>{{ t.how2 }}</p></li>
-        <li><strong>{{ t.how3t }}</strong><p>{{ t.how3 }}</p></li>
+        <li><span class="step-num">01</span><strong>{{ t.how1t }}</strong><p>{{ t.how1 }}</p></li>
+        <li><span class="step-num">02</span><strong>{{ t.how2t }}</strong><p>{{ t.how2 }}</p></li>
+        <li><span class="step-num">03</span><strong>{{ t.how3t }}</strong><p>{{ t.how3 }}</p></li>
       </ol>
     </section>
 
@@ -70,56 +126,96 @@ const sample: NoteData = {
 </template>
 
 <style scoped>
-.landing { background: #FFFFFF; color: #1A1D21; }
-.hero { max-width: 860px; margin: 0 auto; padding: 56px 20px 56px; text-align: center; }
-.kicker { margin: 0; color: #4C2A73; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 14px auto; font-size: clamp(26px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -0.01em; max-width: 760px; font-weight: 600; }
-.sub { margin: 0 auto; max-width: 640px; font-size: 13px; line-height: 1.55; color: #5F6B7A; }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 28px 0 40px; }
+.landing {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 2px, transparent 2px 7px, rgba(255,255,255,.03) 7px 10px, transparent 10px 22px) top / 100% 120px no-repeat,
+    #3D1454;
+  color: #F8F7FA;
+}
+.hero, .how, .plans, footer { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.hero { padding-top: 56px; padding-bottom: 64px; }
+.kicker { margin: 0; color: #FF7A9E; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+h1 { margin: 16px 0 0; font-size: clamp(38px, 5.6vw, 64px); line-height: 1.04; letter-spacing: -0.02em; max-width: 820px; font-weight: 700; }
+.hero-row { display: flex; gap: 32px; align-items: end; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; }
+.sub { margin: 0; max-width: 600px; font-size: 15px; line-height: 1.6; color: #E4D9EE; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .cta {
-  min-height: 44px; padding: 0 24px; border: 1px solid #1A1D21; border-radius: 6px; background: #1A1D21; color: #FFFFFF;
-  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+  min-height: 52px; padding: 0 28px; border: 0; border-radius: 8px; background: #FF7A9E; color: #270B38;
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
 }
-.cta:hover { background: #344054; }
+.cta:hover { background: #FF93B0; }
 .ghost {
-  min-height: 44px; padding: 0 16px; border-radius: 5px; background: #FFFFFF; color: #1A1D21;
-  border: 1px solid #D0D5DD; font: inherit; font-weight: 500; cursor: pointer;
+  min-height: 52px; padding: 0 20px; border-radius: 8px; background: transparent; color: #F8F7FA;
+  border: 1px solid rgba(248,247,250,.55); font: inherit; font-weight: 600; cursor: pointer;
 }
-.sample { max-width: 820px; margin: 0 auto; text-align: left; }
-.sample-label { margin: 0 0 10px; text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7A; font-weight: 600; }
+.ghost:hover { border-color: #F8F7FA; }
+.sample-label { margin: 48px 0 14px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #D8C6E8; font-weight: 700; }
+.pile-wrap { display: grid; grid-template-columns: 168px 1fr; gap: 20px; align-items: start; }
+.pile-tabs { display: grid; gap: 10px; }
+.pile-tab {
+  text-align: left; font: inherit; cursor: pointer; border: 0; border-radius: 4px 10px 10px 4px;
+  background: #ECE9EF; color: #17121D; padding: 12px 14px 12px 18px; min-height: 56px;
+  box-shadow: inset 4px 0 0 #B9A8CC; opacity: .72;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.pile-tab:hover { opacity: .92; }
+.pile-tab.on { opacity: 1; transform: translateX(8px); box-shadow: inset 4px 0 0 #FF7A9E; }
+.pile-tab .tab-num { display: block; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pile-tab .tab-status { display: block; font-size: 12px; margin-top: 2px; font-weight: 600; }
+.pile-tab.autorizada .tab-status { color: #5B2A86; }
+.pile-tab.cancelada .tab-status { color: #A4133C; }
+.pile-tab.aguardando .tab-status { color: #8A5A00; }
+.pile { position: relative; }
+.sheet-back { position: absolute; inset: 0; background: #ECE9EF; border-radius: 6px; }
+.back-1 { transform: rotate(-1.1deg) translate(-8px, 8px); opacity: .55; }
+.back-2 { transform: rotate(1.4deg) translate(10px, 14px); opacity: .35; }
+.sheet-front { position: relative; }
+.tax-margin {
+  margin: 14px 0 0; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap;
+  color: #E4D9EE; font-size: 13px;
+}
+.tax-margin strong { color: #FF7A9E; font-size: 20px; font-variant-numeric: tabular-nums; }
+.tax-detail { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
-  .sample { animation: rise .4s ease-out; }
-  @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-front { animation: assent .45s cubic-bezier(.22,1,.36,1); }
+  @keyframes assent {
+    from { transform: translateY(-18px) rotate(-1.2deg); opacity: 0; }
+    to { transform: translateY(0) rotate(0); opacity: 1; }
+  }
 }
-.how, .plans { max-width: 860px; margin: 0 auto; padding: 48px 20px; }
-.how h2, .plans h2 { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
-.how ol { list-style: none; margin: 0; padding: 0; }
-.how li {
-  display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 20px 0;
-  border-top: 1px solid #E3E6EA;
-}
-.how li strong { font-size: 13px; font-weight: 600; color: #1A1D21; }
-.how li p { margin: 0; color: #5F6B7A; line-height: 1.55; max-width: 640px; }
-.plans-sub { color: #5F6B7A; margin: -8px 0 16px; }
-.plans ul { list-style: none; margin: 0; padding: 0; }
+.how, .plans { padding-top: 56px; padding-bottom: 16px; }
+.how h2, .plans h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 20px; }
+.how ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.how li { background: #F8F7FA; color: #17121D; border-radius: 6px; padding: 20px; box-shadow: inset 0 4px 0 #FF7A9E; }
+.step-num { display: block; font-weight: 700; color: #5B2A86; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.how li strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.how li p { margin: 0; color: #4A4257; line-height: 1.6; font-size: 13.5px; }
+.plans-sub { color: #E4D9EE; margin: -8px 0 16px; }
+.plans ul { list-style: none; margin: 0; padding: 0; background: #F8F7FA; color: #17121D; border-radius: 6px; padding: 8px 20px; }
 .plans li {
   display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 18px; align-items: center;
-  padding: 18px 0; border-top: 1px solid #E3E6EA;
+  padding: 18px 0; border-top: 1px solid #E0D8EA;
 }
-.plan-name { font-size: 14px; font-weight: 600; }
-.plan-limit, .plan-price { color: #5F6B7A; font-variant-numeric: tabular-nums; }
-.plan-price { font-weight: 600; color: #1A1D21; }
+.plans li:first-child { border-top: 0; }
+.plan-name { font-size: 15px; font-weight: 700; }
+.plan-limit, .plan-price { color: #4A4257; font-variant-numeric: tabular-nums; }
+.plan-price { font-weight: 700; color: #17121D; }
 .plans button {
-  min-height: 32px; padding: 0 16px; border-radius: 5px; border: 1px solid #D0D5DD;
-  background: #FFFFFF; color: #1A1D21; font: inherit; font-weight: 500; cursor: pointer;
+  min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #5B2A86;
+  background: transparent; color: #5B2A86; font: inherit; font-weight: 700; cursor: pointer;
 }
-.plans button:hover { background: #F2F4F7; }
-footer { max-width: 860px; margin: 0 auto; padding: 28px 20px 44px; color: #5F6B7A; font-size: 13px; border-top: 1px solid #E3E6EA; }
-@media (max-width: 720px) {
+.plans button:hover { background: #5B2A86; color: #F8F7FA; }
+footer { padding-top: 32px; padding-bottom: 48px; color: #D8C6E8; font-size: 13px; }
+@media (max-width: 760px) {
   .hero { padding-top: 36px; }
-  .how li { grid-template-columns: 1fr; gap: 6px; }
+  .pile-wrap { grid-template-columns: 1fr; }
+  .pile-tabs { grid-template-columns: repeat(3, 1fr); }
+  .pile-tab { border-radius: 10px 10px 4px 4px; box-shadow: inset 0 4px 0 #B9A8CC; padding: 10px 12px; }
+  .pile-tab.on { transform: translateY(4px); box-shadow: inset 0 4px 0 #FF7A9E; }
+  .how ol { grid-template-columns: 1fr; }
   .plans li { grid-template-columns: 1fr auto; }
   .plan-limit { grid-column: 1; }
   .plans button { grid-row: span 2; }
+  .cta, .ghost { flex: 1; }
 }
 </style>

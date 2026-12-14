@@ -440,28 +440,28 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
 <style scoped>
 .topbar {
   display: flex; align-items: center; gap: 18px; padding: 8px 20px; min-height: 48px;
-  background: #FFFFFF; color: #1A1D21; border-bottom: 1px solid #E3E6EA; position: relative; z-index: 60;
+  background: #3D1454; color: #F8F7FA; border-bottom: 3px solid #FF7A9E; position: relative; z-index: 60;
 }
 .brand { white-space: nowrap; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: inherit; cursor: pointer; padding: 4px; min-height: 32px; display: inline-flex; align-items: center; gap: 8px; }
-.brand-mark { width: 24px; height: 24px; background: #1A1D21; color: #fff; display: grid; place-items: center; font-size: 13px; border-radius: 5px; box-shadow: inset 0 -2px 0 #4C2A73; }
-.tagline { color: #5F6B7A; font-size: 13px; }
+.brand-mark { width: 24px; height: 24px; background: #FF7A9E; color: #270B38; font-weight: 700; display: grid; place-items: center; font-size: 13px; border-radius: 5px; box-shadow: inset 0 -2px 0 #FF7A9E; }
+.tagline { color: #D8C6E8; font-size: 13px; }
 .top-nav { display: flex; gap: 2px; }
 .top-nav button {
   min-height: 36px; border: 0; background: transparent; padding: 6px 12px;
-  font: inherit; font-size: 13px; font-weight: 500; color: #5F6B7A; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 500; color: #D8C6E8; cursor: pointer;
 }
-.top-nav button:hover { color: #1A1D21; }
-.top-nav button.active { color: #1A1D21; font-weight: 600; box-shadow: inset 0 -2px 0 #4C2A73; }
+.top-nav button:hover { color: #F8F7FA; }
+.top-nav button.active { color: #F8F7FA; font-weight: 700; box-shadow: inset 0 -2px 0 #FF7A9E; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .top-actions :deep(.picker-label) { display: none; }
 .logout, .enter {
   min-height: 32px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
-  border: 1px solid #D0D5DD; background: #FFFFFF; color: #1A1D21;
+  border: 1px solid rgba(248,247,250,.55); background: transparent; color: #F8F7FA;
 }
-.logout:hover, .enter:hover { background: #F2F4F7; }
+.logout:hover, .enter:hover { background: rgba(255,255,255,.12); }
 .app {
   display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0;
-  min-height: calc(100dvh - 48px); background: #F7F8FA; color: #1A1D21;
+  min-height: calc(100dvh - 48px); background: #ECE9EF; color: #17121D;
 }
 .stack {
   border-right: 1px solid #E3E6EA; padding: 18px 16px 32px; display: grid; gap: 12px;
@@ -471,9 +471,9 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
 .stack-head p { margin: 4px 0 0; color: #5F6B7A; font-size: 12px; font-variant-numeric: tabular-nums; }
 .import-btn {
   display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; font-size: 14px;
-  background: #1A1D21; color: #fff; border-radius: 6px; font-weight: 600; cursor: pointer; text-align: center;
+  background: #FF7A9E; color: #270B38; border-radius: 8px; font-weight: 700; cursor: pointer; text-align: center;
 }
-.import-btn:hover { background: #344054; }
+.import-btn:hover { background: #FF93B0; }
 .search-row { display: flex; gap: 8px; align-items: start; }
 .search { flex: 1; min-width: 0; }
 .search input {
@@ -512,7 +512,7 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
   display: grid; gap: 3px; box-sizing: border-box;
 }
 .note-card:hover { background: #FAFBFC; }
-.note-card.active { background: #F2F4F7; box-shadow: inset 2px 0 0 #4C2A73; }
+.note-card.active { background: #F3EAF7; box-shadow: inset 3px 0 0 #FF7A9E; }
 .note-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
 .note-top :deep(.stamp) { font-size: 11px; }
 .note-name { font-weight: 600; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -572,7 +572,7 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
     font-size: 11px; font-weight: 500; cursor: pointer; padding: 4px 2px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   }
-  .bottom-bar button.active { color: #1A1D21; font-weight: 600; box-shadow: inset 0 2px 0 #4C2A73; }
+  .bottom-bar button.active { color: #5B2A86; font-weight: 700; box-shadow: inset 0 2px 0 #FF7A9E; }
 }
 @media print {
   .topbar, .stack, .bottom-bar, .sheet-bar { display: none !important; }
