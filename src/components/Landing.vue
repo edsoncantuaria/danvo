@@ -216,6 +216,6 @@ footer { padding-top: 32px; padding-bottom: 48px; color: #D8C6E8; font-size: 13p
   .plans li { grid-template-columns: 1fr auto; }
   .plan-limit { grid-column: 1; }
   .plans button { grid-row: span 2; }
-  .cta, .ghost { flex: 1; }
+  .cta, .ghost { flex: 1; white-space: nowrap; padding: 0 14px; }
 }
 </style>
