@@ -11,6 +11,7 @@ import AuthPanel from "./components/AuthPanel.vue";
 import NoteSheet from "./components/NoteSheet.vue";
 import Panels from "./components/Panels.vue";
 import Picker from "./components/Picker.vue";
+import { MorphIcon } from "morphicons/vue";
 import CalendarField from "./components/CalendarField.vue";
 import Stamp from "./components/Stamp.vue";
 import Modal from "./components/Modal.vue";
@@ -343,7 +344,7 @@ const windowPrint = () => { menuOpen.value = false; window.print(); };
         <div class="filters-wrap">
           <button type="button" class="filters-btn" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">
             {{ t.filters }}<span v-if="activeFilterCount" class="filters-count">{{ activeFilterCount }}</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <MorphIcon :icon="filtersOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'" :size="14" :stroke-width="1.7" reduced-motion="user" aria-hidden="true" />
           </button>
           <div v-if="filtersOpen" class="filters-pop">
             <Picker v-model="statusFilter" :label="t.status" :options="statusOptions" />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { MorphIcon } from "morphicons/vue";
 const props = defineProps<{ label: string; modelValue: string; options: { value: string; label: string; flag?: string; code?: string }[] }>();
 const current = () => props.options.find((o) => o.value === props.modelValue);
 const emit = defineEmits<{ "update:modelValue": [string] }>();
@@ -15,7 +16,7 @@ function choose(v: string) { emit("update:modelValue", v); open.value = false; }
         <img class="flag" :src="current()?.flag" alt="" width="20" height="15" />{{ current()?.code }}
       </span>
       <template v-else>{{ current()?.label ?? label }}</template>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <MorphIcon :icon="open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'" :size="16" :stroke-width="1.7" reduced-motion="user" aria-hidden="true" />
     </button>
     <ul v-if="open" class="picker-list" role="listbox" :aria-label="label">
       <li v-for="o in options" :key="o.value">
