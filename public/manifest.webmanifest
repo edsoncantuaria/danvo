@@ -1,0 +1,10 @@
+{
+  "name": "Danvo",
+  "short_name": "Danvo",
+  "description": "Leitor de XML de NF-e com folha conferida.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2A0C17",
+  "theme_color": "#5E1B31",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chaveCheckDigit, csvCell, formatChave, formatDoc, isValidChave, planById } from "../shared/core";
+import { chaveCheckDigit, csvCell, formatChave, formatDoc, isValidChave, planById, splitChave, UF_CODES, isValidCnpj, maskCnpj } from "../shared/core";
 import { detectKind, NfeError, parseEvent, parseNote } from "../server/nfe";
 import { verifyMercadoPagoSignature, verifyStripeSignature } from "../server/providers";
 import { createHmac } from "node:crypto";
@@ -104,5 +104,29 @@ describe("assinaturas de webhook", () => {
     const sig = createHmac("sha256", "segredo").update(manifest).digest("hex");
     expect(verifyMercadoPagoSignature(`ts=1700000000,v1=${sig}`, "req-1", "123", "segredo")).toBe(true);
     expect(verifyMercadoPagoSignature("ts=1700000000,v1=deadbeef", "req-1", "123", "segredo")).toBe(false);
+  });
+});
+
+describe("splitChave", () => {
+  it("separa os nove campos da chave de acesso na ordem oficial", () => {
+    const parts = splitChave("35261211222333000181550010000010421381204576");
+    expect(parts.map((p) => p.field)).toEqual(["uf", "yearMonth", "cnpj", "model", "serie", "number", "emission", "code", "dv"]);
+    expect(parts.map((p) => p.digits).join("")).toBe("35261211222333000181550010000010421381204576");
+    expect(parts[0]?.digits).toBe("35");
+    expect(parts[2]?.digits).toBe("11222333000181");
+    expect(parts[5]?.digits).toBe("000001042");
+    expect(parts[8]?.digits).toBe("6");
+    expect(UF_CODES["35"]).toBe("SP");
+  });
+});
+
+describe("CNPJ", () => {
+  it("valida dígitos verificadores e aplica máscara", () => {
+    expect(isValidCnpj("11.222.333/0001-81")).toBe(true);
+    expect(isValidCnpj("11222333000182")).toBe(false);
+    expect(isValidCnpj("00000000000000")).toBe(false);
+    expect(isValidCnpj("123")).toBe(false);
+    expect(maskCnpj("11222333000181")).toBe("11.222.333/0001-81");
+    expect(maskCnpj("1122")).toBe("11.22");
   });
 });

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { all, nowIso, one, run } from "./db.js";
 import type { CompanyRow, UserRow } from "./db.js";
 import { sendResetEmail, smtpConfigured } from "./providers.js";
-import { PLANS } from "../shared/core.js";
+import { isValidCnpj, PLANS } from "../shared/core.js";
 import { checkPassword, currentUser, hashPassword, publicUser, rateLimit, startSession, tokenHash } from "./session.js";
 
 export const auth = new Hono();
@@ -96,7 +96,7 @@ auth.post("/api/companies", async (c) => {
   if (!form) return c.json({ error: "invalid-input" }, 400);
   const name = String(form.get("name") ?? "").trim();
   const cnpj = String(form.get("cnpj") ?? "").replace(/\D/g, "");
-  if (name.length < 2) return c.json({ error: "invalid-input" }, 400);
+  if (name.length < 2 || (cnpj && !isValidCnpj(cnpj))) return c.json({ error: "invalid-input" }, 400);
   let logo: Uint8Array | null = null;
   let mime: string | null = null;
   const file = form.get("logo");
@@ -120,7 +120,7 @@ auth.put("/api/companies/:id", async (c) => {
   if (!form) return c.json({ error: "invalid-input" }, 400);
   const name = String(form.get("name") ?? company.name).trim();
   const cnpj = String(form.get("cnpj") ?? company.cnpj).replace(/\D/g, "");
-  if (name.length < 2) return c.json({ error: "invalid-input" }, 400);
+  if (name.length < 2 || (cnpj && !isValidCnpj(cnpj))) return c.json({ error: "invalid-input" }, 400);
   let { logo, logo_mime: mime } = company;
   if (String(form.get("removeLogo") ?? "") === "1") { logo = null; mime = null; }
   const file = form.get("logo");

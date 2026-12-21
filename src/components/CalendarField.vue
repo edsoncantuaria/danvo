@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-const props = defineProps<{ label: string; modelValue: string; localeTag: string }>();
+import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-vue-next";
+import { t, tag } from "../i18n";
+
+const props = defineProps<{ label: string; modelValue: string }>();
 const emit = defineEmits<{ "update:modelValue": [string] }>();
 const open = ref(false);
-const monthCursor = ref(props.modelValue ? new Date(`${props.modelValue}T12:00:00`) : new Date());
-const monthLabel = computed(() => monthCursor.value.toLocaleDateString(props.localeTag, { month: "long", year: "numeric" }));
+const root = ref<HTMLElement | null>(null);
+const cursor = ref(props.modelValue ? new Date(`${props.modelValue}T12:00:00`) : new Date());
+const monthLabel = computed(() => cursor.value.toLocaleDateString(tag.value, { month: "long", year: "numeric" }));
+const weekdays = computed(() => Array.from({ length: 7 }, (_, i) =>
+  new Date(2023, 0, 1 + i).toLocaleDateString(tag.value, { weekday: "narrow" })));
 const days = computed(() => {
-  const y = monthCursor.value.getFullYear(); const m = monthCursor.value.getMonth();
+  const y = cursor.value.getFullYear(); const m = cursor.value.getMonth();
   const first = new Date(y, m, 1).getDay();
   const total = new Date(y, m + 1, 0).getDate();
   const cells: (string | null)[] = Array.from({ length: first }, () => null);
@@ -14,51 +20,52 @@ const days = computed(() => {
   return cells;
 });
 const shown = computed(() => props.modelValue
-  ? new Date(`${props.modelValue}T12:00:00`).toLocaleDateString(props.localeTag)
-  : "—");
-function move(n: number) { monthCursor.value = new Date(monthCursor.value.getFullYear(), monthCursor.value.getMonth() + n, 1); }
+  ? new Date(`${props.modelValue}T12:00:00`).toLocaleDateString(tag.value) : t.value.noDate);
+const move = (n: number) => { cursor.value = new Date(cursor.value.getFullYear(), cursor.value.getMonth() + n, 1); };
 function pick(day: string) { emit("update:modelValue", day); open.value = false; }
+function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget as Node | null)) open.value = false; }
 </script>
 <template>
-  <div class="cal">
-    <span class="cal-label">{{ label }}</span>
-    <button type="button" class="cal-btn" :aria-expanded="open" @click="open = !open">
-      {{ shown }} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+  <div ref="root" class="cal" @focusout="onFocusOut" @keydown.esc.stop="open = false">
+    <span class="lbl">{{ label }}</span>
+    <button type="button" class="trigger" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
+      <span :class="{ empty: !modelValue }">{{ shown }}</span>
+      <CalendarDays :size="16" :stroke-width="1.8" />
     </button>
-    <div v-if="open" class="cal-pop">
-      <div class="cal-head">
-        <button type="button" aria-label="‹" @click="move(-1)">‹</button>
+    <div v-if="open" class="pop box" role="dialog" :aria-label="label">
+      <div class="head">
+        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.previousMonth" @click="move(-1)"><ChevronLeft :size="18" :stroke-width="1.8" /></button>
         <strong>{{ monthLabel }}</strong>
-        <button type="button" aria-label="›" @click="move(1)">›</button>
+        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.nextMonth" @click="move(1)"><ChevronRight :size="18" :stroke-width="1.8" /></button>
       </div>
-      <div class="cal-grid">
+      <div class="grid">
+        <span v-for="(w, i) in weekdays" :key="`w${i}`" class="wd" aria-hidden="true">{{ w }}</span>
         <template v-for="(day, i) in days" :key="i">
           <span v-if="!day" />
-          <button v-else type="button" :class="{ active: day === modelValue }" @click="pick(day)">{{ Number(day.slice(8)) }}</button>
+          <button v-else type="button" :class="{ active: day === modelValue }" :aria-pressed="day === modelValue" @click="pick(day)">{{ Number(day.slice(8)) }}</button>
         </template>
       </div>
-      <button type="button" class="cal-clear" @click="emit('update:modelValue', ''); open = false">✕</button>
+      <button v-if="modelValue" type="button" class="btn btn-quiet clear" @click="emit('update:modelValue', ''); open = false"><X :size="15" :stroke-width="1.8" />{{ t.clearDate }}</button>
     </div>
   </div>
 </template>
 <style scoped>
-.cal { position: relative; display: grid; gap: 4px; }
-.cal-label { font-size: 12px; font-weight: 500; color: #5F6B7A; }
-.cal-btn {
-  min-height: 32px; padding: 0 12px; display: flex; justify-content: space-between; align-items: center;
-  background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 5px; color: #1A1D21;
-  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; font-variant-numeric: tabular-nums;
+.cal { position: relative; display: grid; gap: 6px; }
+.lbl { font-size: 13px; font-weight: 500; }
+.trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px;
+  background: var(--surface); border: 1px solid #bdb9b5; border-radius: var(--r); font-weight: 500;
 }
-.cal-btn:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; }
-.cal-pop {
-  position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; width: 264px; padding: 12px;
-  background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 6px; box-shadow: 0 4px 12px rgb(26 29 33 / .10);
-}
-.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; text-transform: capitalize; }
-.cal-head button, .cal-clear { border: 0; background: #F2F4F7; border-radius: 5px; min-width: 28px; min-height: 28px; cursor: pointer; font-size: 14px; color: #1A1D21; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.cal-grid button { min-height: 32px; border: 0; border-radius: 5px; background: none; cursor: pointer; font: inherit; font-size: 13px; color: #1A1D21; font-variant-numeric: tabular-nums; }
-.cal-grid button:hover { background: #F2F4F7; }
-.cal-grid button.active { background: #1A1D21; color: #fff; font-weight: 600; }
-.cal-clear { margin-top: 8px; width: 100%; font-size: 13px; }
+.trigger:hover { border-color: #9c9699; }
+.trigger:focus-visible, .trigger[aria-expanded="true"] { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgb(94 27 49 / 0.2); }
+.empty { color: #8a8184; font-weight: 400; }
+.box { top: calc(100% + 4px); left: 0; width: 288px; padding: 12px; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; text-transform: capitalize; }
+.nav { min-height: 36px; width: 36px; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.wd { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.grid button { min-height: 36px; border: 0; border-radius: var(--r-sm); background: none; font-weight: 500; }
+.grid button:hover { background: var(--surface-2); }
+.grid button.active { background: var(--wine); color: #fff; font-weight: 600; }
+.clear { width: 100%; margin-top: 8px; min-height: 36px; }
 </style>

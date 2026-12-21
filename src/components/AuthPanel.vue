@@ -1,80 +1,97 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import type { Dict } from "../i18n";
+import { computed, ref } from "vue";
+import { ArrowLeft, Eye, EyeOff } from "lucide-vue-next";
+import { splitChave } from "../../shared/core";
+import { locale, setLocale, t } from "../i18n";
+import type { Locale } from "../i18n";
+import { authError, authMode, authNotice, submitAuth, view } from "../store";
+import type { AuthMode } from "../store";
+import Combobox from "./Combobox.vue";
+import Logo from "./Logo.vue";
 
-defineProps<{ t: Dict; mode: "login" | "register" | "forgot" | "reset"; error: string; notice: string }>();
-const emit = defineEmits<{
-  submit: [{ name: string; email: string; password: string }];
-  mode: ["login" | "register" | "forgot"];
-}>();
 const name = ref("");
 const email = ref("");
 const password = ref("");
+const showPass = ref(false);
+const sample = splitChave("35261211222333000181550010000010421381204576");
+const localeOptions = [
+  { value: "pt", label: "Português (Brasil)", flag: "/flags/br.svg", code: "PT" },
+  { value: "en", label: "English (US)", flag: "/flags/us.svg", code: "EN" },
+  { value: "es", label: "Español (España)", flag: "/flags/es.svg", code: "ES" },
+];
+const title = computed(() => ({ register: t.value.registerTitle, login: t.value.loginTitle, forgot: t.value.forgotTitle, reset: t.value.resetTitle })[authMode.value]);
+const submitLabel = computed(() => ({ register: t.value.submitRegister, login: t.value.submitLogin, forgot: t.value.submitForgot, reset: t.value.submitReset })[authMode.value]);
+function go(mode: AuthMode) { authMode.value = mode; authError.value = ""; authNotice.value = ""; }
 </script>
-
 <template>
-  <main class="auth-wrap">
-    <form class="auth" @submit.prevent="emit('submit', { name, email, password })">
-      <p class="brand">Kevlo</p>
-      <h1 v-if="mode === 'register'">{{ t.register }}</h1>
-      <h1 v-else-if="mode === 'forgot'">{{ t.forgot }}</h1>
-      <h1 v-else-if="mode === 'reset'">{{ t.resetTitle }}</h1>
-      <h1 v-else>{{ t.login }}</h1>
-
-      <label v-if="mode === 'register'">
-        {{ t.myName }}
-        <input v-model="name" type="text" autocomplete="name" required>
-      </label>
-      <label v-if="mode !== 'reset'">
-        {{ t.myEmail }}
-        <input v-model="email" type="email" autocomplete="email" required>
-      </label>
-      <label v-if="mode !== 'forgot'">
-        {{ mode === 'reset' ? t.newPassword : t.myPassword }}
-        <input v-model="password" type="password" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" required minlength="8">
-      </label>
-
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <p v-if="notice" class="notice" role="status">{{ notice }}</p>
-
-      <button type="submit" class="submit">
-        {{ mode === 'register' ? t.register : mode === 'forgot' ? t.sendReset : mode === 'reset' ? t.resetTitle : t.login }}
-      </button>
-
-      <nav>
-        <button v-if="mode !== 'register'" type="button" @click="emit('mode', 'register')">{{ t.register }}</button>
-        <button v-if="mode !== 'login'" type="button" @click="emit('mode', 'login')">{{ t.backToLogin }}</button>
-        <button v-if="mode === 'login'" type="button" @click="emit('mode', 'forgot')">{{ t.forgot }}</button>
-      </nav>
-    </form>
+  <main class="auth">
+    <aside class="side dark">
+      <button type="button" class="brand" @click="view = 'landing'"><Logo :size="32" inverse />Danvo</button>
+      <div class="msg">
+        <h2>{{ t.authSideTitle }}</h2>
+        <p>{{ t.authSideBody }}</p>
+        <p class="key mono" aria-hidden="true">
+          <span v-for="s in sample" :key="s.field" :class="{ dv: s.field === 'dv' }">{{ s.digits }}</span>
+        </p>
+      </div>
+    </aside>
+    <section class="panel">
+      <div class="top">
+        <button type="button" class="btn btn-ghost back" @click="view = 'landing'"><ArrowLeft :size="16" :stroke-width="1.8" />Danvo</button>
+        <Combobox :model-value="locale" :options="localeOptions" :label="t.language" compact align="right" @update:model-value="(v) => setLocale(v as Locale)" />
+      </div>
+      <form class="form" novalidate @submit.prevent="submitAuth({ name, email, password })">
+        <h1>{{ title }}</h1>
+        <label v-if="authMode === 'register'" class="field"><span>{{ t.fieldName }}</span>
+          <input v-model="name" class="input" type="text" autocomplete="name" required></label>
+        <label v-if="authMode !== 'reset'" class="field"><span>{{ t.fieldEmail }}</span>
+          <input v-model="email" class="input" type="email" autocomplete="email" required></label>
+        <div v-if="authMode !== 'forgot'" class="field">
+          <label for="pw">{{ authMode === 'reset' ? t.fieldNewPassword : t.fieldPassword }}</label>
+          <span class="pass">
+            <input id="pw" v-model="password" class="input" :type="showPass ? 'text' : 'password'" :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" required minlength="8">
+            <button type="button" class="eye tip" :data-tip="showPass ? t.hidePassword : t.showPassword" :aria-label="showPass ? t.hidePassword : t.showPassword" :aria-pressed="showPass" @click="showPass = !showPass">
+              <EyeOff v-if="showPass" :size="18" :stroke-width="1.8" /><Eye v-else :size="18" :stroke-width="1.8" />
+            </button>
+          </span>
+          <span v-if="authMode !== 'login'" class="field-hint">{{ t.passwordHint }}</span>
+        </div>
+        <p v-if="authError" class="field-error" role="alert">{{ authError }}</p>
+        <p v-if="authNotice" class="notice" role="status">{{ authNotice }}</p>
+        <button type="submit" class="btn btn-primary">{{ submitLabel }}</button>
+        <div class="links">
+          <button v-if="authMode === 'login'" type="button" class="btn-link" @click="go('register')">{{ t.linkRegister }}</button>
+          <button v-if="authMode === 'login'" type="button" class="btn-link" @click="go('forgot')">{{ t.linkForgot }}</button>
+          <button v-if="authMode !== 'login'" type="button" class="btn-link" @click="go('login')">{{ t.linkLogin }}</button>
+        </div>
+      </form>
+    </section>
   </main>
 </template>
-
 <style scoped>
-.auth-wrap { min-height: calc(100dvh - 48px); display: grid; place-items: center; padding: 24px 16px 80px; background: #F7F8FA; }
-.auth {
-  width: min(400px, 100%); background: #FFFFFF; color: #1A1D21; border: 1px solid #E3E6EA; border-radius: 6px;
-  padding: 28px; position: relative; display: grid; gap: 16px;
-  
-}
-.brand { margin: 0; color: #4C2A73; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
-h1 { margin: 0; font-size: 17px; font-weight: 600; }
-label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: #1A1D21; }
-input {
-  min-height: 32px; padding: 0 12px; border: 1px solid #D0D5DD; border-radius: 6px;
-  font: inherit; font-size: 13px; color: #1A1D21; background: #fff;
-}
-input:focus-visible { outline: 2px solid #4C2A73; outline-offset: 1px; border-color: #4C2A73; }
-.error { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #B42318; border-left: 2px solid #B42318; border-radius: 5px; font-size: 13px; line-height: 1.45; }
-.notice { margin: 0; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E3E6EA; color: #1A1D21; border-left: 2px solid #067647; border-radius: 5px; font-size: 13px; line-height: 1.45; }
-.submit {
-  min-height: 32px; border: 0; border-radius: 6px; background: #1A1D21; color: #fff;
-  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
-}
-.submit:hover { background: #344054; }
-nav { display: flex; gap: 8px; flex-wrap: wrap; }
-nav button {
-  border: 0; background: none; color: #4C2A73; font: inherit; font-weight: 500; font-size: 13px;
-  cursor: pointer; padding: 6px 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px;
+.auth { display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; min-height: 100dvh; }
+.side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 32px 40px; background: var(--wine-deep); color: #fff; }
+.brand { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; color: #fff; font-weight: 600; font-size: 18px; padding: 0; }
+.msg { display: grid; gap: 14px; max-width: 420px; }
+h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+.msg p { color: #e3cdd4; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 12px; font-size: 14px; color: #b79aa4; }
+.key .dv { color: #fff; box-shadow: inset 0 -2px 0 var(--wine-on-dark); }
+.panel { display: flex; flex-direction: column; padding: 24px 40px 48px; background: var(--bg); }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.back { display: none; font-weight: 600; }
+.form { display: grid; gap: 16px; width: 100%; max-width: 400px; margin: auto; padding-top: 24px; }
+h1 { font-size: 26px; letter-spacing: -0.01em; }
+.pass { position: relative; display: block; }
+.pass .input { padding-right: 44px; }
+.eye { position: absolute; right: 2px; top: 2px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: var(--r-sm); }
+.eye:hover { color: var(--ink); background: var(--surface-2); }
+.notice { color: var(--ok); font-weight: 500; }
+.links { display: flex; gap: 18px; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .back { display: inline-flex; }
+  .panel { padding: 16px 20px 40px; }
 }
 </style>

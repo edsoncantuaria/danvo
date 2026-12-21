@@ -132,3 +132,54 @@ export interface EventData {
   reason: string;
   correction: string;
 }
+
+export const UF_CODES: Record<string, string> = {
+  "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
+  "21": "MA", "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA",
+  "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR", "42": "SC", "43": "RS",
+  "50": "MS", "51": "MT", "52": "GO", "53": "DF",
+};
+
+export type ChaveField = "uf" | "yearMonth" | "cnpj" | "model" | "serie" | "number" | "emission" | "code" | "dv";
+
+export interface ChaveSegment { field: ChaveField; digits: string }
+
+/** Campos da chave de acesso de 44 dígitos, na ordem do layout oficial (2+4+14+2+3+9+1+8+1). */
+export function splitChave(chave: string): ChaveSegment[] {
+  const sizes: [ChaveField, number][] = [
+    ["uf", 2], ["yearMonth", 4], ["cnpj", 14], ["model", 2], ["serie", 3],
+    ["number", 9], ["emission", 1], ["code", 8], ["dv", 1],
+  ];
+  const out: ChaveSegment[] = [];
+  let at = 0;
+  for (const [field, size] of sizes) {
+    out.push({ field, digits: chave.slice(at, at + size) });
+    at += size;
+  }
+  return out;
+}
+
+/** Valida CNPJ pelos dois dígitos verificadores (módulo 11). */
+export function isValidCnpj(raw: string): boolean {
+  const d = raw.replace(/\D/g, "");
+  if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+  const digit = (len: number): number => {
+    let sum = 0; let weight = len - 7;
+    for (let i = 0; i < len; i += 1) { sum += Number(d[i]) * weight; weight = weight === 2 ? 9 : weight - 1; }
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  return digit(12) === Number(d[12]) && digit(13) === Number(d[13]);
+}
+
+/** Máscara progressiva 00.000.000/0000-00 enquanto digita. */
+export function maskCnpj(raw: string): string {
+  const d = raw.replace(/\D/g, "").slice(0, 14);
+  const parts = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 12), d.slice(12)];
+  let out = parts[0] ?? "";
+  if (parts[1]) out += `.${parts[1]}`;
+  if (parts[2]) out += `.${parts[2]}`;
+  if (parts[3]) out += `/${parts[3]}`;
+  if (parts[4]) out += `-${parts[4]}`;
+  return out;
+}

@@ -40,7 +40,7 @@ export function notifyNoteImported(data: NoteImportedEvent): void {
       if (!res.ok) throw new Error(`status ${res.status}`);
     } catch (err) {
       if (attempt < 3) setTimeout(() => { void send(attempt + 1); }, attempt * 2000);
-      else console.error(`webhook ${id} não entregue:`, err instanceof Error ? err.message : err);
+      else process.stderr.write(`webhook ${id} não entregue: ${err instanceof Error ? err.message : String(err)}\n`);
     }
   };
   void send(1);

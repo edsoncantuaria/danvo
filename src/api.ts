@@ -9,16 +9,24 @@ export interface NoteSummary {
 export interface NoteEvent {
   id: number; type: string; typeName: string; protocol: string; at: string; reason: string; correction: string;
 }
-export interface ImportResult { filename: string; ok: boolean; error?: string; noteId?: number; status?: string; kind?: string }
+export interface Emitter { doc: string; name: string; count: number }
+export interface ImportResult {
+  filename: string; ok: boolean; error?: string; noteId?: number; status?: string; kind?: string; restored?: boolean;
+}
 export interface Report {
   count: number;
   taxes: { icmsCents: number; ipiCents: number; pisCents: number; cofinsCents: number; freightCents: number; discountCents: number; totalCents: number };
   byStatus: { status: string; count: number; totalCents: number }[];
   byCfop: { cfop: string; items: number; totalCents: number; icmsCents: number }[];
+  byEmitter: { doc: string; name: string; count: number; totalCents: number; icmsCents: number }[];
 }
 export interface Subscription {
   id: number; plan: string; status: string; provider: string; installments: number;
   totalCents: number; paidCents: number; createdAt: string;
+}
+export interface NotesPage {
+  notes: NoteSummary[]; emitters: Emitter[];
+  totals: { count: number; totalCents: number }; usage: { used: number; limit: number; plan: string };
 }
 
 export class ApiError extends Error {
@@ -51,10 +59,10 @@ export const api = {
     return request<{ results: ImportResult[] }>(`/api/companies/${companyId}/import`, { method: "POST", body: form });
   },
   notes: (companyId: number, params: URLSearchParams) =>
-    request<{ notes: NoteSummary[]; totals: { count: number; totalCents: number }; usage: { used: number; limit: number; plan: string } }>(
-      `/api/companies/${companyId}/notes?${params.toString()}`),
+    request<NotesPage>(`/api/companies/${companyId}/notes?${params.toString()}`),
   note: (id: number) => request<{ note: NoteSummary & { data: NoteData }; events: NoteEvent[] }>(`/api/notes/${id}`),
-  deleteNote: (id: number) => request<{ ok: boolean }>(`/api/notes/${id}`, { method: "DELETE" }),
+  archiveNote: (id: number) => request<{ ok: boolean }>(`/api/notes/${id}`, { method: "DELETE" }),
+  restoreNote: (id: number) => request<{ ok: boolean }>(`/api/notes/${id}/restore`, { method: "POST" }),
   report: (companyId: number, params: URLSearchParams) => request<Report>(`/api/companies/${companyId}/report?${params.toString()}`),
   billing: () => request<{ plan: string; subscriptions: Subscription[]; providers: { stripe: boolean; mercadopago: boolean } }>("/api/billing"),
   checkout: (body: { plan?: string; provider: string; installments: number; payNowCents?: number; subscriptionId?: number }) =>
