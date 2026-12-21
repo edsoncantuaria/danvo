@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL: "http://127.0.0.1:8893" },
   webServer: {
-    command: "npm run build && rm -f /tmp/kevlo-e2e.db && PORT=8893 KEVLO_DB=/tmp/kevlo-e2e.db npx tsx server/index.ts",
+    command: "npm run build && rm -f /tmp/danvo-e2e.db && PORT=8893 DANVO_DB=/tmp/danvo-e2e.db npx tsx server/index.ts",
     url: "http://127.0.0.1:8893/api/health",
     timeout: 180_000,
     reuseExistingServer: false,

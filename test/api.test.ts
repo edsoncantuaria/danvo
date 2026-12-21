@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { app } from "../server/app";
+import { signWebhook } from "../server/webhook";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf-8");
 const PNG_1PX = Buffer.from(
@@ -28,7 +29,7 @@ const jsonInit = (body: unknown): RequestInit => ({
 describe("fluxo completo da API", () => {
   it("cadastro, empresa com logo, importação em lote, busca, relatório, exportação", async () => {
     const reg = await call("/api/auth/register", jsonInit({
-      name: "Contadora Exemplo", email: "teste@kevlo.example.com", password: "senha-forte-123",
+      name: "Contadora Exemplo", email: "teste@danvo.example.com", password: "senha-forte-123",
     }));
     expect(reg.status).toBe(201);
 
@@ -99,7 +100,7 @@ describe("fluxo completo da API", () => {
   });
 
   it("sem SMTP a recuperação falha claro; sem provedor o checkout falha claro", async () => {
-    const forgot = await call("/api/auth/forgot", jsonInit({ email: "teste@kevlo.example.com" }));
+    const forgot = await call("/api/auth/forgot", jsonInit({ email: "teste@danvo.example.com" }));
     expect(forgot.status).toBe(503);
     expect(forgot.body["error"]).toBe("smtp-not-configured");
 
@@ -122,5 +123,76 @@ describe("fluxo completo da API", () => {
     expect(hook.status).toBe(400);
     const anon = await app.request("/api/billing");
     expect(anon.status).toBe(401);
+  });
+
+  it("arquivar é reversível, reimportar restaura, emitente filtra, XML e backup saem completos", async () => {
+    const list = await call("/api/me");
+    const companyId = (list.body["companies"] as { id: number }[])[0]?.id as number;
+    const notes = (await call(`/api/companies/${companyId}/notes`)).body["notes"] as { id: number; numero: string }[];
+    const target = notes.find((n) => n.numero === "1042") as { id: number };
+
+    expect((await call(`/api/notes/${target.id}`, { method: "DELETE" })).status).toBe(200);
+    expect(((await call(`/api/companies/${companyId}/notes`)).body["notes"] as unknown[]).length).toBe(1);
+    expect((await call(`/api/notes/${target.id}`)).status).toBe(404);
+    expect((await call(`/api/notes/${target.id}/restore`, { method: "POST" })).status).toBe(200);
+    expect(((await call(`/api/companies/${companyId}/notes`)).body["notes"] as unknown[]).length).toBe(2);
+
+    await call(`/api/notes/${target.id}`, { method: "DELETE" });
+    const again = new FormData();
+    again.append("files", new File([fixture("nfe-1042.xml")], "nfe-1042.xml", { type: "text/xml" }));
+    const re = await call(`/api/companies/${companyId}/import`, { method: "POST", body: again });
+    expect((re.body["results"] as { ok: boolean; restored?: boolean }[])[0]).toMatchObject({ ok: true, restored: true });
+
+    const after = await call(`/api/companies/${companyId}/notes`);
+    const emitters = after.body["emitters"] as { doc: string; name: string; count: number }[];
+    expect(emitters).toHaveLength(2);
+    const horizonte = emitters.find((e) => e.name.includes("Horizonte")) as { doc: string };
+    const byEmit = await call(`/api/companies/${companyId}/notes?emit=${horizonte.doc}`);
+    expect((byEmit.body["notes"] as unknown[]).length).toBe(1);
+    const report = await call(`/api/companies/${companyId}/report?emit=${horizonte.doc}`);
+    expect(report.body["count"]).toBe(1);
+    expect((report.body["byEmitter"] as unknown[]).length).toBe(1);
+
+    const xml = await app.request(`/api/notes/${target.id}/xml`, { headers: { cookie } });
+    expect(xml.headers.get("content-disposition")).toContain("35261211222333000181550010000010421381204576.xml");
+    expect(await xml.text()).toContain("<infNFe");
+    const backup = await app.request(`/api/companies/${companyId}/export?format=json&kind=backup`, { headers: { cookie } });
+    const rows = JSON.parse(await backup.text()) as { xml: string }[];
+    expect(rows).toHaveLength(2);
+    expect(rows.every((r) => r.xml.includes("<infNFe"))).toBe(true);
+  });
+
+  it("outra conta não enxerga nem altera as notas da primeira", async () => {
+    const first = cookie;
+    const meA = await call("/api/me");
+    const companyId = (meA.body["companies"] as { id: number }[])[0]?.id as number;
+    const noteId = ((await call(`/api/companies/${companyId}/notes`)).body["notes"] as { id: number }[])[0]?.id as number;
+    cookie = "";
+    const reg = await call("/api/auth/register", jsonInit({ name: "Conta B", email: "b@danvo.example.com", password: "senha-forte-456" }));
+    expect(reg.status).toBe(201);
+    expect((await call(`/api/companies/${companyId}/notes`)).status).toBe(404);
+    expect((await call(`/api/notes/${noteId}`)).status).toBe(404);
+    expect((await call(`/api/notes/${noteId}/xml`)).status).toBe(404);
+    expect((await call(`/api/notes/${noteId}`, { method: "DELETE" })).status).toBe(404);
+    expect((await call(`/api/companies/${companyId}/export?format=csv`)).status).toBe(404);
+    cookie = first;
+  });
+
+  it("cookie de sessão sai Secure quando o acesso é https", async () => {
+    const res = await app.request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-proto": "https" },
+      body: JSON.stringify({ email: "teste@danvo.example.com", password: "senha-forte-123" }),
+    });
+    expect(res.headers.get("set-cookie")).toMatch(/Secure/i);
+    const plain = await app.request("/api/auth/login", jsonInit({ email: "teste@danvo.example.com", password: "senha-forte-123" }));
+    expect(plain.headers.get("set-cookie") ?? "").not.toMatch(/Secure/i);
+  });
+
+  it("assinatura do webhook de saída é HMAC-SHA256 de timestamp.corpo", () => {
+    const sig = signWebhook("segredo", "1700000000", "{\"a\":1}");
+    expect(sig).toMatch(/^[0-9a-f]{64}$/);
+    expect(signWebhook("segredo", "1700000000", "{\"a\":1}")).toBe(sig);
+    expect(signWebhook("outro", "1700000000", "{\"a\":1}")).not.toBe(sig);
   });
 });

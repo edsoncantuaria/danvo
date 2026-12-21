@@ -7,7 +7,7 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:24-alpine
 WORKDIR /app
-ENV NODE_ENV=production PORT=8787 KEVLO_DB=/data/kevlo.db
+ENV NODE_ENV=production PORT=8787 DANVO_DB=/data/danvo.db
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
