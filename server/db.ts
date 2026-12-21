@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
-const dbPath = process.env.KEVLO_DB ?? "data/kevlo.db";
+const dbPath = process.env.DANVO_DB ?? "data/danvo.db";
 if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true });
 
 export const db = new DatabaseSync(dbPath);
@@ -38,12 +38,14 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   paid_cents INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
 `);
 
+try { db.exec("ALTER TABLE notes ADD COLUMN deleted_at TEXT"); } catch { /* coluna já existe */ }
+
 export interface UserRow { id: number; name: string; email: string; pass_hash: string; plan: string; created_at: string }
 export interface CompanyRow { id: number; owner_id: number; name: string; cnpj: string; logo_mime: string | null; logo: Uint8Array | null; created_at: string }
 export interface NoteRow {
   id: number; company_id: number; owner_id: number; chave: string; numero: string; serie: string;
   issued_at: string; status: string; emit_name: string; emit_doc: string; dest_name: string;
-  dest_doc: string; total_cents: number; data_json: string; xml: string; created_at: string;
+  dest_doc: string; total_cents: number; data_json: string; xml: string; created_at: string; deleted_at: string | null;
 }
 export interface EventRow {
   id: number; note_id: number | null; company_id: number; chave: string; type: string;

@@ -7,7 +7,7 @@
         <nNF>1042</nNF><dhEmi>2026-12-08T10:24:00-03:00</dhEmi><dhSaiEnt>2026-12-08T10:24:00-03:00</dhSaiEnt><tpNF>1</tpNF>
         <idDest>1</idDest><cMunFG>3550308</cMunFG><tpImp>1</tpImp><tpEmis>1</tpEmis>
         <cDV>6</cDV><tpAmb>2</tpAmb><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres>
-        <procEmi>0</procEmi><verProc>kevlo-fixture-1.0</verProc>
+        <procEmi>0</procEmi><verProc>danvo-fixture-1.0</verProc>
       </ide>
       <emit>
         <CNPJ>11222333000181</CNPJ><xNome>Distribuidora Horizonte Fictícia LTDA</xNome><xFant>Horizonte</xFant>
@@ -84,7 +84,7 @@
       </transp>
       <cobr><fat><nFat>1042</nFat><vOrig>2675.80</vOrig><vLiq>2675.80</vLiq></fat><dup><nDup>001</nDup><dVenc>2027-01-07</dVenc><vDup>1337.90</vDup></dup><dup><nDup>002</nDup><dVenc>2027-02-06</dVenc><vDup>1337.90</vDup></dup></cobr>
       <pag><detPag><indPag>1</indPag><tPag>15</tPag><vPag>2675.80</vPag></detPag></pag>
-      <infAdic><infCpl>Documento fictício gerado para testes do Kevlo. Sem valor fiscal.</infCpl></infAdic>
+      <infAdic><infCpl>Documento fictício gerado para testes do Danvo. Sem valor fiscal.</infCpl></infAdic>
     </infNFe>
   </NFe>
   <protNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">

@@ -55,7 +55,7 @@ function noteXml({ numero, cNF, issued, emit, dest, items, freight = 0, discount
         <nNF>${numero}</nNF><dhEmi>${issued}</dhEmi><dhSaiEnt>${issued}</dhSaiEnt><tpNF>1</tpNF>
         <idDest>1</idDest><cMunFG>3550308</cMunFG><tpImp>1</tpImp><tpEmis>1</tpEmis>
         <cDV>${ch[43]}</cDV><tpAmb>2</tpAmb><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres>
-        <procEmi>0</procEmi><verProc>kevlo-fixture-1.0</verProc>
+        <procEmi>0</procEmi><verProc>danvo-fixture-1.0</verProc>
       </ide>
       <emit>
         <CNPJ>${emit.cnpj}</CNPJ><xNome>${emit.name}</xNome><xFant>${emit.fantasy}</xFant>
@@ -85,7 +85,7 @@ ${items.map(itemXml).join("\n")}
       </transp>
       <cobr><fat><nFat>${numero}</nFat><vOrig>${brl(vNF)}</vOrig><vLiq>${brl(vNF)}</vLiq></fat>${dupXml}</cobr>
       <pag><detPag><indPag>1</indPag><tPag>15</tPag><vPag>${brl(vNF)}</vPag></detPag></pag>
-      <infAdic><infCpl>Documento fictício gerado para testes do Kevlo. Sem valor fiscal.</infCpl></infAdic>
+      <infAdic><infCpl>Documento fictício gerado para testes do Danvo. Sem valor fiscal.</infCpl></infAdic>
     </infNFe>
   </NFe>
   <protNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">

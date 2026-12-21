@@ -1,29 +1,40 @@
 {
-  "nome": "Kevlo",
-  "slug": "kevlo",
-  "descricao": "Importação de XML de NF-e em lote, leitura em folha fiscal DANFE com código de barras da chave, busca, relatório de impostos e exportação.",
+  "nome": "Danvo",
+  "slug": "danvo",
+  "antes": "Kevlo (reprovado em 21/12/2026: kevlo.com.br ocupado, soa como Kevlar/Kevo, proximidade com Texlo)",
+  "descricao": "Importação de XML de NF-e em lote, leitura em folha com a chave de acesso decodificada campo a campo, código de barras da chave, busca, relatório de impostos por emitente/status/CFOP e exportação.",
   "paleta": [
-    "#3D1454 campo-violeta-magenta",
-    "#270B38 campo-profundo",
-    "#FF7A9E rosa-sinal-acao",
-    "#ECE9EF app-fundo",
-    "#F8F7FA superficie",
-    "#17121D tinta",
-    "#5B2A86 autorizada-violeta",
-    "#A4133C cancelada-magenta",
-    "#8A5A00 aguardando-ambar-escuro"
+    "#2A0C17 campo-borgonha-profundo (landing)",
+    "#5E1B31 borgonha (ação, foco, seleção)",
+    "#E7E6E4 fundo-pedra",
+    "#FFFFFF superfície",
+    "#1C1618 tinta",
+    "#17653F autorizada",
+    "#4A3B40 cancelada (tinta, riscada)",
+    "#86560A denegada",
+    "#4F5E69 aguardando"
   ],
   "fontes": [
-    "Lexend"
+    "Schibsted Grotesk (variável, UI e títulos, peso máx. 600)",
+    "JetBrains Mono (variável, chave, números e códigos)"
   ],
-  "forma": "pilha de folhas fiscais com picote, faixa de código de barras da chave de acesso e carimbo de protocolo rotacionado, raio 4-12",
-  "navegacao": "documento central com pilha de folhas à esquerda e inspetor à direita; gaveta inferior e barra inferior no celular",
+  "fingerprint_6_dimensoes": {
+    "layout": "landing assimétrica 5/7 sobre campo borgonha com a folha real do produto como único protagonista, depois trilho vertical de passos que se desenha e relatório somado; app em tabela de livro com a folha em gaveta de 800px",
+    "tipografia": "Schibsted Grotesk + JetBrains Mono; chave de acesso em mono segmentada",
+    "cor_campo": "borgonha profundo #2A0C17 na landing; app em pedra neutra com borgonha só em ação, foco e seleção",
+    "forma": "raio 4-6, linha fina, status por ícone+texto (cancelada riscada), sem selo nem carimbo",
+    "navegacao": "rail claro recolhível para ícones com tooltip próprio e estado persistido; barra inferior no celular; sem numeração",
+    "movimento": "destaque único que desliza entre os 9 campos da chave de acesso e vira a leitura, terminando no dígito verificador (referência: designspells nº 350, o destaque do dia que vira a barra de busca no One Year)"
+  },
+  "navegacao": "rail recolhível (ícones) + tabela de notas + gaveta da folha; barra inferior no celular",
   "anti_padrao": [
-    "hero em 2 colunas",
-    "grade de cards iguais",
-    "sidebar/topbar padrão",
-    "pastel dominante"
+    "pilha de folhas com carimbo rotacionado",
+    "violeta-magenta/rosa",
+    "topbar saturada",
+    "morphicons e SVG artesanal",
+    "hero centralizado",
+    "grade de cards iguais"
   ],
-  "campo": "violeta-magenta profundo na landing; app neutro denso com topbar violeta e rosa contido em ação, foco e carimbo",
-  "layout": "Forma: pilha de folhas fiscais + carimbo rotacionado; Navegação: pilha/documento/inspetor; Campo: violeta #3D1454; animação-assinatura: folha sai da pilha e assenta sob o carimbo, reduced-motion troca direto"
+  "referencia_de_animacao": "designspells.com nº 350 (day highlight morphs into the search bar, One Year): um destaque que se move e se transforma na leitura",
+  "icone": "ScanBarcode (lucide) em quadrado borgonha raio 6"
 }

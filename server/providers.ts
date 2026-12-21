@@ -16,7 +16,7 @@ export async function sendResetEmail(email: string, link: string): Promise<void>
   await transport.sendMail({
     from: process.env.SMTP_FROM,
     to: email,
-    subject: "Kevlo — redefinir senha / reset password / restablecer contraseña",
+    subject: "Danvo — redefinir senha / reset password / restablecer contraseña",
     text: `Abra o link para definir uma nova senha (válido por 1 hora):\n${link}\n\nOpen the link to set a new password (valid for 1 hour):\n${link}`,
   });
 }
@@ -72,7 +72,7 @@ export async function createStripeCheckout(input: CheckoutInput): Promise<string
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "brl",
     "line_items[0][price_data][unit_amount]": String(input.amountCents),
-    "line_items[0][price_data][product_data][name]": `Kevlo ${input.planName}`,
+    "line_items[0][price_data][product_data][name]": `Danvo ${input.planName}`,
     "payment_method_types[0]": "card",
   });
   if (input.installments > 1) {
@@ -99,7 +99,7 @@ export async function createMercadoPagoCheckout(input: CheckoutInput): Promise<s
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      items: [{ title: `Kevlo ${input.planName}`, quantity: 1, currency_id: "BRL", unit_price: input.amountCents / 100 }],
+      items: [{ title: `Danvo ${input.planName}`, quantity: 1, currency_id: "BRL", unit_price: input.amountCents / 100 }],
       payer: { email: input.email },
       external_reference: input.reference,
       payment_methods: { installments: input.installments },

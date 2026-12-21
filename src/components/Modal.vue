@@ -1,26 +1,50 @@
 <script setup lang="ts">
-defineProps<{ title: string; body: string; cancelLabel: string; confirmLabel: string }>();
-const emit = defineEmits<{ cancel: []; confirm: [] }>();
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { X } from "lucide-vue-next";
+import { t } from "../i18n";
+
+const props = withDefaults(defineProps<{ title: string; alert?: boolean; width?: number }>(), { alert: false, width: 440 });
+const emit = defineEmits<{ close: [] }>();
+const dialog = ref<HTMLElement | null>(null);
+let opener: Element | null = null;
+
+const focusable = () => [...(dialog.value?.querySelectorAll<HTMLElement>("button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex='-1'])") ?? [])];
+function onKey(e: KeyboardEvent) {
+  if (e.key === "Escape") { e.stopPropagation(); emit("close"); return; }
+  if (e.key !== "Tab") return;
+  const items = focusable();
+  const first = items[0]; const last = items[items.length - 1];
+  if (!first || !last) return;
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+onMounted(async () => {
+  opener = document.activeElement;
+  document.addEventListener("keydown", onKey, true);
+  await nextTick();
+  (dialog.value?.querySelector<HTMLElement>("[data-autofocus]") ?? focusable()[0])?.focus();
+});
+onUnmounted(() => {
+  document.removeEventListener("keydown", onKey, true);
+  if (opener instanceof HTMLElement) opener.focus();
+});
 </script>
 <template>
-  <div class="overlay" @click.self="emit('cancel')">
-    <div class="modal" role="alertdialog" aria-modal="true" :aria-label="title">
-      <h3>{{ title }}</h3>
-      <p>{{ body }}</p>
-      <div class="row">
-        <button type="button" class="btn ghost" @click="emit('cancel')">{{ cancelLabel }}</button>
-        <button type="button" class="btn danger" @click="emit('confirm')">{{ confirmLabel }}</button>
-      </div>
+  <div class="overlay" @mousedown.self="emit('close')">
+    <div ref="dialog" class="modal" :style="{ maxWidth: `${props.width}px` }" :role="alert ? 'alertdialog' : 'dialog'" aria-modal="true" :aria-label="title">
+      <header>
+        <h2>{{ title }}</h2>
+        <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.close" :aria-label="t.close" @click="emit('close')"><X :size="18" :stroke-width="1.8" /></button>
+      </header>
+      <slot />
     </div>
   </div>
 </template>
 <style scoped>
-.overlay { position: fixed; inset: 0; background: rgb(23 18 29 / .55); display: grid; place-items: center; z-index: 90; padding: 16px; }
-.modal { background: #FFFFFF; color: #1A1D21; border-radius: 6px; padding: 22px; max-width: 420px; width: 100%; border: 1px solid #E3E6EA; }
-.modal h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
-.modal p { margin: 0 0 20px; color: #5F6B7A; line-height: 1.5; }
-.row { display: flex; gap: 10px; justify-content: flex-end; }
-.btn { min-height: 32px; padding: 0 14px; border-radius: 5px; font-size: 13px; font: inherit; font-weight: 600; cursor: pointer; }
-.ghost { background: #FFFFFF; border: 1px solid #D0D5DD; color: #1A1D21; font-weight: 500; }
-.danger { background: #B42318; border: 1px solid #B42318; color: #fff; }
+.overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgb(28 12 18 / 0.58); animation: fade var(--t-mid) var(--ease); }
+.modal { width: 100%; background: var(--surface); border-radius: var(--r); border: 1px solid var(--line); padding: 20px 22px 22px; box-shadow: 0 24px 60px rgb(28 12 18 / 0.35); animation: rise var(--t-mid) var(--ease); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px -8px 12px 0; }
+h2 { font-size: 17px; line-height: 1.3; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 </style>

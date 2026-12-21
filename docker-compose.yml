@@ -1,5 +1,5 @@
 services:
-  kevlo:
+  danvo:
     build: .
     ports:
       - "8787:8787"
@@ -14,7 +14,9 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       MERCADO_PAGO_ACCESS_TOKEN: ${MERCADO_PAGO_ACCESS_TOKEN:-}
       MERCADO_PAGO_WEBHOOK_SECRET: ${MERCADO_PAGO_WEBHOOK_SECRET:-}
+      DANVO_WEBHOOK_URL: ${DANVO_WEBHOOK_URL:-}
+      DANVO_WEBHOOK_SECRET: ${DANVO_WEBHOOK_SECRET:-}
     volumes:
-      - kevlo-data:/data
+      - danvo-data:/data
 volumes:
-  kevlo-data:
+  danvo-data:
