@@ -78,6 +78,12 @@ try {
     await page.close();
   }
 
+  const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await og.goto(base);
+  await og.waitForTimeout(2400);
+  await og.screenshot({ path: join("public", "og.png") });
+  await og.close();
+
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base);
   await page.getByRole("button", { name: /Importar XMLs/ }).first().click();

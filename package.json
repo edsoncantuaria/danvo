@@ -1,6 +1,6 @@
 {
   "name": "danvo",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Danvo — import NF-e XML files, read each one as a checked fiscal sheet, search, report taxes and export.",

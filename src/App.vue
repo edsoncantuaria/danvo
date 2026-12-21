@@ -105,7 +105,7 @@ onMounted(() => { document.documentElement.lang = locale.value === "pt" ? "pt-BR
 .main { min-width: 0; }
 .tabbar, .mbar { display: none; }
 @media (max-width: 760px) {
-  .shell, .shell.collapsed { grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; }
+  .shell, .shell.collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding-bottom: 64px; }
   .rail { display: none; }
   .mbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; grid-row: 1; }
   .mbrand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; }
