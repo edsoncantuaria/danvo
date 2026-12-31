@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado — 2026-12-31
+
+- Nova identidade: azul-petróleo sobre papel frio, EB Garamond, Figtree e Space Mono, ícones MingCute (sai `lucide-vue-next`).
+- Landing em uma coluna com a chave de acesso de exemplo em blocos rotulados e entrada em sequência.
+- Barra superior no lugar do menu lateral; planos e conta no menu do avatar; gaveta no celular; tabelas viram cartões.
+- Inglês como idioma padrão; erros da API, eventos, pagamento e frete traduzidos nos três idiomas.
+- Planos: cancelar pedido, baixar recibo e aviso de pagamento de teste antes do checkout.
+
 ## 2.0.0 — 2026-12-21
 
 - Renovação completa: produto renomeado de Kevlo para Danvo (`kevlo.com.br` ocupado), nova identidade borgonha com Schibsted Grotesk e JetBrains Mono, ícone `ScanBarcode` (lucide) e landing nova.

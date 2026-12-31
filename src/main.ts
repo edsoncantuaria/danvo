@@ -1,6 +1,8 @@
 import { createApp } from "vue";
-import "@fontsource-variable/schibsted-grotesk";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/eb-garamond";
+import "@fontsource-variable/figtree";
+import "@fontsource/space-mono/400.css";
+import "@fontsource/space-mono/700.css";
 import "./styles.css";
 import App from "./App.vue";
 

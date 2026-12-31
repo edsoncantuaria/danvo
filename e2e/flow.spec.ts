@@ -12,8 +12,17 @@ const PNG_1PX = Buffer.from(
 );
 const INVALID_XML = { name: "quebrado.xml", mimeType: "text/xml", buffer: Buffer.from("<foo>nao e nota</foo>") };
 
+async function choosePortuguese(page: Page) {
+  await page.getByRole("button", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Português (Brasil)" }).click();
+}
+
+const noOverflow = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
 async function register(page: Page, email: string) {
   await page.goto("/");
+  if (await page.getByRole("button", { name: "Language" }).isVisible()) await choosePortuguese(page);
   await page.getByRole("button", { name: /Importar XMLs/ }).first().click();
   await page.getByLabel("Nome", { exact: true }).fill("Contadora Exemplo");
   await page.getByLabel("E-mail", { exact: true }).fill(email);
@@ -29,8 +38,11 @@ test("jornada completa: acesso, empresa, lote com erro, folha, filtros, arquivar
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Conferir a nota");
-  await expect(page.getByText("Nota de exemplo com dados fictícios.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every NF-e key, checked field by field.");
+  await expect(page.getByText("Illustrative example")).toBeVisible();
+  await choosePortuguese(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cada chave de NF-e, conferida campo a campo.");
+  await expect(page.getByText("Exemplo ilustrativo")).toBeVisible();
   await register(page, "e2e@danvo.example.com");
 
   // empresa: validação de CNPJ e logo
@@ -137,16 +149,20 @@ test("jornada completa: acesso, empresa, lote com erro, folha, filtros, arquivar
   await page.getByRole("button", { name: "Baixar arquivo" }).click();
   expect((await backup).suggestedFilename()).toBe("danvo-backup.json");
 
-  // menu recolhível com estado persistido
-  await page.getByRole("button", { name: "Recolher menu" }).click();
+  // planos só no menu do avatar; sem chaves de pagamento o checkout não é oferecido como configurado
+  await expect(page.getByRole("navigation", { name: "Navegação principal" }).getByRole("button")).toHaveText(["Notas", "Relatório", "Empresa"]);
+  await page.getByRole("button", { name: "Menu da conta" }).click();
+  await page.getByRole("menuitem", { name: "Planos e conta" }).click();
+  await expect(page.getByRole("heading", { name: "Plano e pagamento" })).toBeVisible();
+  await expect(page.getByText("R$ 948,00/ano").first()).toBeVisible();
+  await page.getByRole("button", { name: "Notas", exact: true }).click();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Expandir menu" })).toBeVisible();
-  await page.getByRole("button", { name: "Expandir menu" }).click();
 
   // persistência após recarregar e relogar
   await expect(rows).toHaveCount(2);
-  await page.getByRole("button", { name: "Sair" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Conferir a nota");
+  await page.getByRole("button", { name: "Menu da conta" }).click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Cada chave de NF-e");
   await page.getByRole("button", { name: "Entrar" }).first().click();
   await page.getByLabel("E-mail", { exact: true }).fill("e2e@danvo.example.com");
   await page.getByLabel("Senha", { exact: true }).fill("senha-forte-123");
@@ -170,16 +186,22 @@ test("jornada completa: acesso, empresa, lote com erro, folha, filtros, arquivar
   await page.getByRole("button", { name: "Language" }).click();
   await page.getByRole("option", { name: "Português (Brasil)" }).click();
 
-  // mobile 390: barra inferior, cartões e folha
+  // mobile 390: gaveta de navegação, cartões e folha
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".tabbar")).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.locator(".tabbar")).toHaveCount(0);
+  await noOverflow(page);
   await page.getByRole("button", { name: /NF-e 1042/ }).click();
   await expect(page.getByRole("dialog", { name: "Notas" })).toBeVisible();
   await page.getByRole("button", { name: "Fechar folha" }).click();
-  await page.getByRole("button", { name: "Relatório" }).last().click();
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("dialog", { name: "Navegação principal" }).getByRole("button", { name: "Relatório" }).click();
   await expect(page.getByRole("heading", { name: "Relatório do período" })).toBeVisible();
+  await noOverflow(page);
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Navegação principal" })).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await noOverflow(page);
 
   expect(errors).toEqual([]);
 });
@@ -188,6 +210,22 @@ test("movimento reduzido mostra a chave já conferida, sem varredura", async ({ 
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await expect(page.getByText("Dígito verificador confere").first()).toBeVisible({ timeout: 1000 });
+  await expect(page.getByText("Check digit matches")).toBeVisible({ timeout: 1000 });
+  await expect(page.locator(".key li").last()).toHaveCSS("opacity", "1", { timeout: 1000 });
   await ctx.close();
+});
+
+test("landing em 390 e 320 nos três idiomas: nada cortado nem rolagem lateral", async ({ page }) => {
+  await page.goto("/");
+  for (const [option, width] of [["English (US)", 390], ["Português (Brasil)", 320], ["Español (España)", 320]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.getByRole("button", { name: /^(Language|Idioma)$/ }).click();
+    await page.getByRole("option", { name: option }).click();
+    await noOverflow(page);
+    const clipped = await page.locator(".key li").evaluateAll((els) => els.filter((el) =>
+      el.scrollWidth > el.clientWidth || el.getBoundingClientRect().right > window.innerWidth).length);
+    expect(clipped).toBe(0);
+  }
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await noOverflow(page);
 });

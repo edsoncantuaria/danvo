@@ -1,8 +1,9 @@
 import { computed, reactive, ref, watch } from "vue";
+import { money, planById } from "../shared/core";
 import type { NoteData } from "../shared/core";
 import { api, ApiError } from "./api";
-import type { Company, Emitter, NoteEvent, NoteSummary, Report, Subscription, User } from "./api";
-import { fill, t } from "./i18n";
+import type { CheckoutBody, Company, Emitter, NoteEvent, NoteSummary, Report, Subscription, User } from "./api";
+import { fill, t, tag } from "./i18n";
 
 export type View = "landing" | "auth" | "app";
 export type Section = "notes" | "report" | "company" | "plans";
@@ -35,6 +36,9 @@ export const selectedEvents = ref<NoteEvent[]>([]);
 export const report = ref<Report | null>(null);
 export const subscriptions = ref<Subscription[]>([]);
 export const providers = ref({ stripe: false, mercadopago: false });
+export const testMode = ref({ stripe: false, mercadopago: false });
+/** Checkout em espera enquanto o aviso de pagamento de teste está aberto. */
+export const pendingCheckout = ref<CheckoutBody | null>(null);
 export const importing = ref(false);
 export const toasts = ref<ToastItem[]>([]);
 
@@ -63,6 +67,8 @@ export function errorText(err: unknown): string {
     "smtp-not-configured": t.value.smtpMissing, "provider-not-configured": t.value.noProvider,
     "logo-invalid": t.value.logoInvalid, "logo-too-large": t.value.logoInvalid, "rate-limit": t.value.rateLimit,
     "files-count": t.value.filesCount, "token-invalid": t.value.tokenInvalid,
+    unauthorized: t.value.unauthorized, "not-found": t.value.notFound, "nothing-due": t.value.nothingDue,
+    "invalid-plan": t.value.invalidPlan, "invalid-amount": t.value.invalidAmount, "provider-error": t.value.providerError,
   };
   return map[code] ?? t.value.errorGeneric;
 }
@@ -102,8 +108,14 @@ export function clearFilters(): void {
 
 export async function loadBilling(): Promise<void> {
   const data = await api.billing();
-  subscriptions.value = data.subscriptions; providers.value = data.providers;
+  subscriptions.value = data.subscriptions; providers.value = data.providers; testMode.value = data.testMode;
   if (user.value) user.value.plan = data.plan;
+}
+
+export function go(id: Section): void {
+  section.value = id;
+  if (id === "report") void loadReport();
+  if (id === "plans") void loadBilling();
 }
 
 export async function openNote(id: number): Promise<void> {
@@ -155,7 +167,7 @@ export async function submitAuth(payload: { name: string; email: string; passwor
 export async function logout(): Promise<void> {
   await api.logout();
   user.value = null; companies.value = []; notes.value = []; report.value = null; closeNote(); notesLoaded.value = false;
-  clearFilters(); view.value = "landing";
+  clearFilters(); subscriptions.value = []; pendingCheckout.value = null; section.value = "notes"; view.value = "landing";
 }
 
 export async function saveCompany(form: FormData): Promise<void> {
@@ -182,6 +194,7 @@ export const importRequest = ref(0);
 const importReasons = (): Record<string, string> => ({
   duplicate: t.value.duplicate, "duplicate-event": t.value.duplicateEvent, "plan-limit": t.value.planLimit,
   "chave-dv": t.value.chaveDv, "xml-entities": t.value.xmlEntities, "xml-too-large": t.value.xmlTooLarge,
+  "not-nfe": t.value.invalidXml, "not-event": t.value.invalidXml, "chave-missing": t.value.chaveMissing,
 });
 
 export async function importFiles(files: File[]): Promise<void> {
@@ -238,7 +251,16 @@ export function exportFile(format: string, kind: string): void {
   else toast(t.value.exportedToast, "ok", t.value.exportItemsAction, () => download(exportUrl("csv", "items")));
 }
 
-export async function checkout(payload: { plan?: string; provider: string; installments: number; payNowCents?: number; subscriptionId?: number }): Promise<void> {
+export async function checkout(payload: CheckoutBody): Promise<void> {
+  if (testMode.value[payload.provider === "stripe" ? "stripe" : "mercadopago"]) { pendingCheckout.value = payload; return; }
+  await openCheckout(payload);
+}
+export async function confirmCheckout(): Promise<void> {
+  const payload = pendingCheckout.value;
+  pendingCheckout.value = null;
+  if (payload) await openCheckout(payload);
+}
+async function openCheckout(payload: CheckoutBody): Promise<void> {
   try {
     const { url } = await api.checkout(payload);
     location.href = url;
@@ -246,6 +268,44 @@ export async function checkout(payload: { plan?: string; provider: string; insta
     toast(errorText(err), "err");
     await loadBilling();
   }
+}
+
+export function subscriptionStatus(status: string): string {
+  const map: Record<string, string> = {
+    pending: t.value.stPending, partial: t.value.stPartial, paid: t.value.stPaid, canceled: t.value.stCanceled,
+  };
+  return map[status] ?? status;
+}
+
+export async function cancelSubscription(id: number): Promise<void> {
+  try {
+    await api.cancelSubscription(id);
+    toast(t.value.canceledToast);
+  } catch (err) {
+    toast(errorText(err), "err");
+  }
+  await loadBilling();
+}
+
+/** Recibo em texto, no idioma da tela, com o que o servidor registrou como pago. */
+export function downloadReceipt(sub: Subscription): void {
+  const d = t.value;
+  const lines = [
+    `Danvo · ${d.receiptTitle}`, "",
+    `${d.receiptNumber}: ${sub.id}`,
+    `${d.receiptDate}: ${new Date(sub.createdAt).toLocaleDateString(tag.value)}`,
+    `${d.receiptCustomer}: ${user.value?.name ?? ""} <${user.value?.email ?? ""}>`,
+    `${d.planField}: ${planById(sub.plan).name}`,
+    `${d.payWith}: ${sub.provider === "stripe" ? "Stripe" : "Mercado Pago"} · ${sub.installments}x`,
+    `${d.total}: ${money(sub.totalCents, tag.value)}`,
+    `${d.paid}: ${money(sub.paidCents, tag.value)}`,
+    `${d.status}: ${subscriptionStatus(sub.status)}`, "", d.receiptNotFiscal, "",
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `danvo-receipt-${sub.id}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
 }
 
 export function filterEmitter(doc: string): void {

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
-import { ChevronDown, ChevronUp, Download, Ellipsis, Printer, Archive, X } from "lucide-vue-next";
+import IconChevronDown from "~icons/mingcute/down-line";
+import IconChevronUp from "~icons/mingcute/up-line";
+import IconDownload from "~icons/mingcute/download-2-line";
+import IconEllipsis from "~icons/mingcute/more-1-line";
+import IconPrinter from "~icons/mingcute/print-line";
+import IconArchive from "~icons/mingcute/archive-line";
+import IconX from "~icons/mingcute/close-line";
 import { t } from "../i18n";
 import { download, selectedIndex, notes, selectedId, stepNote } from "../store";
 
@@ -22,18 +28,18 @@ onUnmounted(() => document.removeEventListener("keydown", onKey));
   <div class="scrim" @mousedown.self="emit('close')" />
   <aside ref="root" class="drawer" tabindex="-1" role="dialog" :aria-label="t.navNotes">
     <div class="bar" @focusout="onFocusOut">
-      <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.closeSheet" :aria-label="t.closeSheet" @click="emit('close')"><X :size="19" :stroke-width="1.8" /></button>
+      <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.closeSheet" :aria-label="t.closeSheet" @click="emit('close')"><IconX width="19" height="19" /></button>
       <div class="step">
-        <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.prevNote" :aria-label="t.prevNote" :disabled="selectedIndex <= 0" @click="stepNote(-1)"><ChevronUp :size="19" :stroke-width="1.8" /></button>
-        <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.nextNote" :aria-label="t.nextNote" :disabled="selectedIndex >= notes.length - 1" @click="stepNote(1)"><ChevronDown :size="19" :stroke-width="1.8" /></button>
+        <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.prevNote" :aria-label="t.prevNote" :disabled="selectedIndex <= 0" @click="stepNote(-1)"><IconChevronUp width="19" height="19" /></button>
+        <button type="button" class="btn btn-ghost btn-icon tip tip-below" :data-tip="t.nextNote" :aria-label="t.nextNote" :disabled="selectedIndex >= notes.length - 1" @click="stepNote(1)"><IconChevronDown width="19" height="19" /></button>
       </div>
       <div class="menu-wrap">
-        <button type="button" class="btn btn-quiet btn-icon" :aria-label="t.sheetActions" aria-haspopup="menu" :aria-expanded="menu" @click="menu = !menu"><Ellipsis :size="19" :stroke-width="1.8" /></button>
+        <button type="button" class="btn btn-quiet btn-icon" :aria-label="t.sheetActions" aria-haspopup="menu" :aria-expanded="menu" @click="menu = !menu"><IconEllipsis width="19" height="19" /></button>
         <div v-if="menu" class="pop menu" role="menu" :aria-label="t.sheetActions">
-          <button type="button" role="menuitem" class="menu-item" @click="menu = false; download(`/api/notes/${selectedId}/xml`)"><Download :size="17" :stroke-width="1.8" />{{ t.downloadXml }}</button>
-          <button type="button" role="menuitem" class="menu-item" @click="menu = false; print()"><Printer :size="17" :stroke-width="1.8" />{{ t.print }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="menu = false; download(`/api/notes/${selectedId}/xml`)"><IconDownload width="17" height="17" />{{ t.downloadXml }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="menu = false; print()"><IconPrinter width="17" height="17" />{{ t.print }}</button>
           <div class="menu-sep" />
-          <button type="button" role="menuitem" class="menu-item danger" @click="menu = false; emit('archive')"><Archive :size="17" :stroke-width="1.8" />{{ t.archive }}</button>
+          <button type="button" role="menuitem" class="menu-item danger" @click="menu = false; emit('archive')"><IconArchive width="17" height="17" />{{ t.archive }}</button>
         </div>
       </div>
     </div>
@@ -41,10 +47,10 @@ onUnmounted(() => document.removeEventListener("keydown", onKey));
   </aside>
 </template>
 <style scoped>
-.scrim { position: fixed; inset: 0; z-index: 80; background: rgb(28 12 18 / 0.35); animation: fade var(--t-mid) var(--ease); }
+.scrim { position: fixed; inset: 0; z-index: 80; background: rgb(20 33 38 / 0.35); animation: fade var(--t-mid) var(--ease); }
 .drawer {
   position: fixed; z-index: 85; top: 0; right: 0; bottom: 0; width: min(800px, 100vw); display: flex; flex-direction: column;
-  background: var(--bg); box-shadow: -12px 0 40px rgb(28 12 18 / 0.2); outline: none; animation: slide var(--t-mid) var(--ease);
+  background: var(--bg); box-shadow: -12px 0 40px rgb(20 33 38 / 0.2); outline: none; animation: slide var(--t-mid) var(--ease);
 }
 .bar { display: flex; align-items: center; gap: 4px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .step { display: flex; margin-right: auto; }

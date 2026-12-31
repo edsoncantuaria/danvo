@@ -48,7 +48,7 @@ export function formatDoc(doc: string): string {
 }
 
 export function money(cents: number, locale = "pt-BR"): string {
-  return (cents / 100).toLocaleString(locale, { style: "currency", currency: "BRL" });
+  return (cents / 100).toLocaleString(locale, { style: "currency", currency: "BRL", currencyDisplay: "narrowSymbol" });
 }
 
 export function toCents(value: string | number | undefined | null): number {

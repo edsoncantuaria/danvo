@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Building2, ImagePlus, Trash2 } from "lucide-vue-next";
+import IconBuilding2 from "~icons/mingcute/building-2-line";
+import IconImagePlus from "~icons/mingcute/pic-line";
+import IconTrash2 from "~icons/mingcute/delete-2-line";
 import { isValidCnpj, maskCnpj } from "../../shared/core";
 import { t } from "../i18n";
 import { company, emitters, filterEmitter, logoUrlOf, saveCompany } from "../store";
@@ -49,14 +51,14 @@ async function submit() {
       <div class="logo-row">
         <div class="logo-box" :class="{ empty: !shownLogo }">
           <img v-if="shownLogo" :src="shownLogo" alt="" class="preview">
-          <Building2 v-else :size="30" :stroke-width="1.4" />
+          <IconBuilding2 v-else width="30" height="30" />
         </div>
         <div class="logo-side">
           <span class="lbl">{{ t.companyLogo }}</span>
           <p class="field-hint">{{ t.logoHint }}</p>
           <div class="logo-actions">
-            <button type="button" class="btn btn-quiet" @click="fileInput?.click()"><ImagePlus :size="16" :stroke-width="1.8" />{{ shownLogo ? t.logoReplace : t.logoPick }}</button>
-            <button v-if="shownLogo" type="button" class="btn btn-ghost" @click="dropLogo"><Trash2 :size="16" :stroke-width="1.8" />{{ t.logoRemove }}</button>
+            <button type="button" class="btn btn-quiet" @click="fileInput?.click()"><IconImagePlus width="16" height="16" />{{ shownLogo ? t.logoReplace : t.logoPick }}</button>
+            <button v-if="shownLogo" type="button" class="btn btn-ghost" @click="dropLogo"><IconTrash2 width="16" height="16" />{{ t.logoRemove }}</button>
           </div>
           <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" tabindex="-1" :aria-label="t.companyLogo" @change="onLogo">
         </div>
@@ -78,12 +80,12 @@ async function submit() {
       <h2>{{ t.emittersTitle }}</h2>
       <p class="field-hint">{{ t.emittersHint }}</p>
       <p v-if="!emitters.length" class="empty">{{ t.emittersEmpty }}</p>
-      <table v-else class="tbl">
+      <table v-else class="tbl stack">
         <tbody>
           <tr v-for="e in emitters" :key="e.doc">
-            <td>{{ e.name }}<small class="mono">{{ formatDoc(e.doc) }}</small></td>
-            <td class="num">{{ e.count }}</td>
-            <td class="num"><button type="button" class="btn-link" @click="filterEmitter(e.doc)">{{ t.filterByEmitter }}</button></td>
+            <td class="lead">{{ e.name }}<small class="mono">{{ formatDoc(e.doc) }}</small></td>
+            <td class="num" :data-label="t.count">{{ e.count }}</td>
+            <td class="lead"><button type="button" class="btn-link" @click="filterEmitter(e.doc)">{{ t.filterByEmitter }}</button></td>
           </tr>
         </tbody>
       </table>
@@ -91,13 +93,12 @@ async function submit() {
   </section>
 </template>
 <style scoped>
-.company { display: grid; gap: 22px; align-content: start; padding: 24px 28px 40px; max-width: 760px; }
-h1 { font-size: 22px; letter-spacing: -0.01em; }
-h2 { font-size: 16px; }
+.company { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 22px; align-content: start; padding: 24px 28px 40px; max-width: 760px; }
+h2 { font-size: 20px; }
 .form { display: grid; gap: 16px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .logo-row { display: flex; gap: 18px; align-items: center; }
 .logo-box { width: 96px; height: 96px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); overflow: hidden; }
-.logo-box.empty { border-style: dashed; color: #8a8184; }
+.logo-box.empty { border-style: dashed; color: #7b888c; }
 .preview { width: 100%; height: 100%; object-fit: contain; }
 .logo-side { display: grid; gap: 6px; }
 .lbl { font-size: 13px; font-weight: 500; }

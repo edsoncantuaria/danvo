@@ -17,7 +17,7 @@ export async function sendResetEmail(email: string, link: string): Promise<void>
     from: process.env.SMTP_FROM,
     to: email,
     subject: "Danvo — redefinir senha / reset password / restablecer contraseña",
-    text: `Abra o link para definir uma nova senha (válido por 1 hora):\n${link}\n\nOpen the link to set a new password (valid for 1 hour):\n${link}`,
+    text: `Abra o link para definir uma nova senha (válido por 1 hora):\n${link}\n\nOpen the link to set a new password (valid for 1 hour):\n${link}\n\nAbra el enlace para definir una nueva contraseña (válido por 1 hora):\n${link}`,
   });
 }
 

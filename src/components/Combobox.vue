@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
-import { Check, ChevronDown, Search } from "lucide-vue-next";
+import IconCheck from "~icons/mingcute/check-line";
+import IconChevronDown from "~icons/mingcute/down-line";
+import IconSearch from "~icons/mingcute/search-line";
 import { t } from "../i18n";
 
 export interface Option { value: string; label: string; flag?: string; code?: string }
@@ -56,11 +58,11 @@ function onFocusOut(e: FocusEvent) {
       :aria-label="showLabel ? undefined : label" @click="toggle" @keydown.down.prevent="!open && toggle()">
       <img v-if="current?.flag" :src="current.flag" alt="" class="flag">
       <span class="cb-value">{{ compact && current?.code ? current.code : current?.label }}</span>
-      <ChevronDown :size="16" :stroke-width="1.8" class="chev" :class="{ flip: open }" />
+      <IconChevronDown width="16" height="16" class="chev" :class="{ flip: open }" />
     </button>
     <div v-if="open" class="pop cb-pop" :class="align" @keydown="onKey">
       <label v-if="searchable" class="cb-search">
-        <Search :size="15" :stroke-width="1.8" />
+        <IconSearch width="15" height="15" />
         <input ref="search" v-model="query" type="text" :placeholder="searchLabel" :aria-label="searchLabel" @input="active = 0">
       </label>
       <ul :id="listId" role="listbox" tabindex="-1" :aria-label="label">
@@ -68,7 +70,7 @@ function onFocusOut(e: FocusEvent) {
           :class="{ on: i === active, sel: o.value === modelValue }" @mousemove="active = i" @mousedown.prevent="pick(o)">
           <img v-if="o.flag" :src="o.flag" alt="" class="flag">
           <span class="lbl">{{ o.label }}</span>
-          <Check v-if="o.value === modelValue" :size="16" :stroke-width="2" />
+          <IconCheck v-if="o.value === modelValue" width="16" height="16" />
         </li>
         <li v-if="!visible.length" class="none" role="presentation">{{ t.noResults }}</li>
       </ul>
@@ -80,11 +82,11 @@ function onFocusOut(e: FocusEvent) {
 .cb-label { font-size: 13px; font-weight: 500; }
 .cb-trigger {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 10px 0 12px;
-  background: var(--surface); border: 1px solid #bdb9b5; border-radius: var(--r); font-weight: 500; text-align: left;
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  background: var(--surface); border: 1px solid var(--line-field); border-radius: var(--r); font-weight: 500; text-align: left;
+ 
 }
-.cb-trigger:hover { border-color: #9c9699; }
-.cb-trigger:focus-visible, .cb-trigger[aria-expanded="true"] { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgb(94 27 49 / 0.2); }
+.cb-trigger:hover { border-color: #8b999d; }
+.cb-trigger:focus-visible, .cb-trigger[aria-expanded="true"] { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(11 85 99 / 0.2); }
 .cb-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chev { flex: none; color: var(--muted); transition: transform var(--t-fast) var(--ease); }
 .chev.flip { transform: rotate(180deg); }
@@ -92,8 +94,8 @@ function onFocusOut(e: FocusEvent) {
 .compact .cb-trigger { min-height: 36px; width: auto; padding: 0 8px 0 10px; font-size: 13px; }
 .dark .cb-trigger { background: transparent; border-color: rgb(255 255 255 / 0.35); color: #fff; }
 .dark .cb-trigger:hover { background: rgb(255 255 255 / 0.1); }
-.dark .chev { color: var(--wine-on-dark); }
-.dark .cb-trigger:focus-visible, .dark .cb-trigger[aria-expanded="true"] { border-color: var(--wine-on-dark); box-shadow: 0 0 0 3px rgb(240 201 211 / 0.25); }
+.dark .chev { color: var(--accent-line); }
+.dark .cb-trigger:focus-visible, .dark .cb-trigger[aria-expanded="true"] { border-color: var(--accent-line); box-shadow: 0 0 0 3px rgb(182 207 212 / 0.25); }
 .cb-pop { top: calc(100% + 4px); min-width: 100%; width: max-content; max-width: 320px; }
 .cb-pop.right { right: 0; }
 .cb-pop.left { left: 0; }
@@ -103,7 +105,7 @@ function onFocusOut(e: FocusEvent) {
 ul { list-style: none; margin: 0; padding: 0; max-height: 264px; overflow-y: auto; outline: none; }
 li[role="option"] { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: var(--r-sm); color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; }
 li.on { background: var(--surface-2); }
-li.sel { color: var(--wine); font-weight: 600; }
+li.sel { color: var(--accent); font-weight: 600; }
 .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .none { padding: 10px 12px; color: var(--muted); font-size: 13px; }
 </style>

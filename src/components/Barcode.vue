@@ -7,7 +7,7 @@ function draw() {
   if (!el.value) return;
   JsBarcode(el.value, props.value, {
     format: "CODE128", displayValue: false, height: props.height ?? 44,
-    width: 1.6, margin: 0, background: "transparent", lineColor: "#1A1D21",
+    width: 1.6, margin: 0, background: "transparent", lineColor: "#142126",
   });
 }
 onMounted(draw);

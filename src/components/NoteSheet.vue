@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { formatDoc, money } from "../../shared/core";
 import type { NoteData } from "../../shared/core";
 import type { NoteEvent } from "../api";
-import { t, tag } from "../i18n";
+import { fill, t, tag } from "../i18n";
 import Barcode from "./Barcode.vue";
 import ChaveDecoder from "./ChaveDecoder.vue";
 import StatusMark from "./StatusMark.vue";
@@ -31,12 +31,16 @@ const issued = computed(() => props.data.issuedAt ? new Date(props.data.issuedAt
 const m = (cents: number) => money(cents, tag.value);
 const qty = (n: number) => n.toLocaleString(tag.value, { maximumFractionDigits: 4 });
 const day = (iso: string) => iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(tag.value) : "—";
-const paymentNames: Record<string, string> = {
-  "01": "Dinheiro", "03": "Cartão de crédito", "04": "Cartão de débito", "15": "Boleto", "17": "Pix", "90": "Sem pagamento",
-};
-const freightNames: Record<string, string> = {
-  "0": "Emitente", "1": "Destinatário", "2": "Terceiros", "3": "Próprio emitente", "4": "Próprio destinatário", "9": "Sem frete",
-};
+const paymentNames = computed<Record<string, string>>(() => ({
+  "01": t.value.payCash, "03": t.value.payCredit, "04": t.value.payDebit, "15": t.value.payBoleto, "17": t.value.payPix, "90": t.value.payNone,
+}));
+const freightNames = computed<Record<string, string>>(() => ({
+  "0": t.value.frIssuer, "1": t.value.frRecipient, "2": t.value.frThird, "3": t.value.frOwnIssuer, "4": t.value.frOwnRecipient, "9": t.value.frNone,
+}));
+function eventName(type: string): string {
+  const map: Record<string, string> = { "110110": t.value.evCorrection, "110111": t.value.evCancel, "110112": t.value.evCancelSub };
+  return map[type] ?? fill(t.value.evOther, { type });
+}
 const taxRows = computed(() => {
   const x = props.data.totals;
   return [
@@ -89,17 +93,17 @@ const taxRows = computed(() => {
 
     <section v-show="tab === 'items'" id="panel-items" role="tabpanel" aria-labelledby="tab-items" class="panel">
       <div class="scroll">
-        <table class="tbl">
+        <table class="tbl stack">
           <thead><tr>
             <th>{{ t.description }}</th><th class="num">{{ t.qty }}</th><th class="num">{{ t.unitPrice }}</th><th class="num">ICMS</th><th class="num">{{ t.total }}</th>
           </tr></thead>
           <tbody>
             <tr v-for="item in data.items" :key="item.n">
-              <td>{{ item.description }}<small class="meta mono">{{ item.code }} · NCM {{ item.ncm }} · CFOP {{ item.cfop }}</small></td>
-              <td class="num">{{ qty(item.qty) }} {{ item.unit }}</td>
-              <td class="num">{{ m(item.unitPriceCents) }}</td>
-              <td class="num">{{ m(item.icmsCents) }}<small v-if="item.icmsRate" class="meta">{{ item.icmsRate }}%</small></td>
-              <td class="num"><strong>{{ m(item.totalCents) }}</strong></td>
+              <td class="lead">{{ item.description }}<small class="meta mono">{{ item.code }} · NCM {{ item.ncm }} · CFOP {{ item.cfop }}</small></td>
+              <td class="num" :data-label="t.qty">{{ qty(item.qty) }} {{ item.unit }}</td>
+              <td class="num" :data-label="t.unitPrice">{{ m(item.unitPriceCents) }}</td>
+              <td class="num" data-label="ICMS">{{ m(item.icmsCents) }}<small v-if="item.icmsRate" class="meta">{{ item.icmsRate }}%</small></td>
+              <td class="num" :data-label="t.total"><strong>{{ m(item.totalCents) }}</strong></td>
             </tr>
           </tbody>
         </table>
@@ -112,13 +116,13 @@ const taxRows = computed(() => {
         <div class="grand-row"><dt>{{ t.noteTotal }}</dt><dd class="mono">{{ m(data.totals.totalCents) }}</dd></div>
       </dl>
       <div class="scroll">
-        <table class="tbl">
+        <table class="tbl stack">
           <thead><tr><th>{{ t.description }}</th><th class="num">ICMS</th><th class="num">IPI</th><th class="num">PIS</th><th class="num">COFINS</th></tr></thead>
           <tbody>
             <tr v-for="item in data.items" :key="item.n">
-              <td>{{ item.description }}<small class="meta mono">{{ item.code }}</small></td>
-              <td class="num">{{ m(item.icmsCents) }}<small v-if="item.icmsRate" class="meta">{{ item.icmsRate }}%</small></td>
-              <td class="num">{{ m(item.ipiCents) }}</td><td class="num">{{ m(item.pisCents) }}</td><td class="num">{{ m(item.cofinsCents) }}</td>
+              <td class="lead">{{ item.description }}<small class="meta mono">{{ item.code }}</small></td>
+              <td class="num" data-label="ICMS">{{ m(item.icmsCents) }}<small v-if="item.icmsRate" class="meta">{{ item.icmsRate }}%</small></td>
+              <td class="num" data-label="IPI">{{ m(item.ipiCents) }}</td><td class="num" data-label="PIS">{{ m(item.pisCents) }}</td><td class="num" data-label="COFINS">{{ m(item.cofinsCents) }}</td>
             </tr>
           </tbody>
         </table>
@@ -179,7 +183,7 @@ const taxRows = computed(() => {
         <h3>{{ t.events }}</h3>
         <ul class="rows events">
           <li v-for="ev in events" :key="ev.id">
-            <strong>{{ ev.typeName }}</strong>
+            <strong>{{ eventName(ev.type) }}</strong>
             <span>{{ ev.at ? new Date(ev.at).toLocaleString(tag) : "" }}</span>
             <span v-if="ev.protocol" class="mono">{{ t.protocol }} {{ ev.protocol }}</span>
             <p v-if="ev.correction || ev.reason" class="sub">{{ ev.correction || ev.reason }}</p>
@@ -191,12 +195,12 @@ const taxRows = computed(() => {
 </template>
 
 <style scoped>
-.sheet { display: grid; gap: 20px; background: var(--surface); padding: 22px 24px 26px; border-top: 4px solid var(--wine); }
+.sheet { display: grid; gap: 20px; background: var(--surface); padding: 22px 24px 26px; border-top: 4px solid var(--accent); }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .who { display: flex; gap: 14px; align-items: center; min-width: 0; }
 .logo { width: 44px; height: 44px; object-fit: contain; border: 1px solid var(--line-soft); border-radius: var(--r-sm); background: #fff; }
 .kind { font-size: 12.5px; color: var(--muted); }
-h2 { font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+h2 { font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
 h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .parties { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line-soft); }
 .name { font-weight: 600; }
@@ -204,10 +208,10 @@ h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 .total { text-align: right; }
 .grand { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: -8px; }
-.tabs button { min-height: 44px; padding: 0 16px; border: 0; background: none; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--t-fast) var(--ease); }
+.tabs button { min-height: 44px; padding: 0 16px; border: 0; background: none; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs button:hover { color: var(--ink); }
-.tabs button.on { color: var(--wine); font-weight: 600; border-bottom-color: var(--wine); }
-.panel { display: grid; gap: 20px; animation: swap var(--t-mid) var(--ease); }
+.tabs button.on { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.panel { display: grid; gap: 20px; animation: swap var(--t-mid) var(--ease); min-width: 0; }
 @keyframes swap { from { opacity: 0; transform: translateY(4px); } }
 .scroll { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--r); }
 .meta { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
@@ -215,7 +219,7 @@ h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 .totals div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
 .totals dt { color: var(--muted); }
 .totals dd { margin: 0; font-weight: 600; }
-.grand-row dt, .grand-row dd { color: var(--wine); font-weight: 600; }
+.grand-row dt, .grand-row dd { color: var(--accent); font-weight: 600; }
 .proto { display: grid; grid-template-columns: 1fr minmax(0, 360px); gap: 24px; align-items: center; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .rows { list-style: none; margin: 0; padding: 0; }
@@ -223,7 +227,9 @@ h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 .events li { justify-content: flex-start; }
 .events li p { flex-basis: 100%; }
 @media (max-width: 760px) {
-  .sheet { padding: 16px 16px 24px; }
+  .sheet { padding: 16px 16px 24px; grid-template-columns: minmax(0, 1fr); }
+  .scroll { overflow: visible; }
+  .tbl.stack td.num .meta { flex-basis: 100%; }
   .parties { grid-template-columns: 1fr; gap: 14px; }
   .total { text-align: left; }
   .proto, .two, .totals { grid-template-columns: 1fr; }

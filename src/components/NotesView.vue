@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { Download, FileUp, Search, X } from "lucide-vue-next";
+import IconDownload from "~icons/mingcute/download-2-line";
+import IconFileUp from "~icons/mingcute/file-upload-line";
+import IconSearch from "~icons/mingcute/search-line";
+import IconX from "~icons/mingcute/close-line";
 import { money } from "../../shared/core";
 import { fill, t, tag } from "../i18n";
 import {
@@ -67,8 +70,8 @@ async function doArchive() { confirmArchive.value = false; await archiveSelected
         <p v-if="company && notesLoaded" class="meta">{{ fill(t.summary, { n: totals.count, total: money(totals.totalCents, tag) }) }}<span class="dot" aria-hidden="true">·</span>{{ fill(t.usage, { used: usage.used, limit: usage.limit }) }}</p>
       </div>
       <div v-if="company" class="actions">
-        <button type="button" class="btn btn-quiet" :disabled="!notes.length" @click="exportOpen = true"><Download :size="16" :stroke-width="1.8" />{{ t.exportMenu }}</button>
-        <button type="button" class="btn btn-primary" :disabled="importing" @click="input?.click()"><FileUp :size="17" :stroke-width="1.8" />{{ importing ? t.importing : t.importXml }}</button>
+        <button type="button" class="btn btn-quiet" :disabled="!notes.length" @click="exportOpen = true"><IconDownload width="16" height="16" />{{ t.exportMenu }}</button>
+        <button type="button" class="btn btn-primary" :disabled="importing" @click="input?.click()"><IconFileUp width="17" height="17" />{{ importing ? t.importing : t.importXml }}</button>
         <input ref="input" type="file" accept=".xml,text/xml,application/xml" multiple class="sr-only" tabindex="-1" :aria-label="t.importXml" @change="onPick">
       </div>
     </header>
@@ -82,7 +85,7 @@ async function doArchive() { confirmArchive.value = false; await archiveSelected
     <template v-else>
       <div v-if="notes.length || hasFilters" class="toolbar">
         <label class="search">
-          <Search :size="17" :stroke-width="1.8" />
+          <IconSearch width="17" height="17" />
           <span class="sr-only">{{ t.search }}</span>
           <input v-model="filters.q" type="search" class="q" :placeholder="t.search" autocomplete="off">
         </label>
@@ -90,7 +93,7 @@ async function doArchive() { confirmArchive.value = false; await archiveSelected
       </div>
       <ul v-if="chips().length" class="chips" :aria-label="t.filters">
         <li v-for="c in chips()" :key="c.key" class="chip">{{ c.label }}
-          <button type="button" class="tip" :data-tip="t.removeFilter" :aria-label="`${t.removeFilter}: ${c.label}`" @click="c.clear()"><X :size="14" :stroke-width="2" /></button>
+          <button type="button" class="tip" :data-tip="t.removeFilter" :aria-label="`${t.removeFilter}: ${c.label}`" @click="c.clear()"><IconX width="14" height="14" /></button>
         </li>
       </ul>
 
@@ -134,30 +137,28 @@ async function doArchive() { confirmArchive.value = false; await archiveSelected
       </div>
     </Modal>
     <Transition name="veil">
-      <div v-if="dragging" class="veil" aria-hidden="true"><FileUp :size="34" :stroke-width="1.5" /><p>{{ t.dropRelease }}</p></div>
+      <div v-if="dragging" class="veil" aria-hidden="true"><IconFileUp width="34" height="34" /><p>{{ t.dropRelease }}</p></div>
     </Transition>
   </section>
 </template>
 
 <style scoped>
-.notes { display: grid; gap: 14px; align-content: start; padding: 24px 28px 40px; max-width: 1280px; }
+.notes { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 14px; align-content: start; padding: 24px 28px 40px; max-width: 1280px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-h1 { font-size: 22px; letter-spacing: -0.01em; }
 .meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
 .dot { margin: 0 8px; }
 .actions { display: flex; gap: 8px; }
 .toolbar { display: flex; gap: 8px; }
 .search { position: relative; flex: 1; display: flex; align-items: center; color: var(--muted); }
 .search svg { position: absolute; left: 12px; pointer-events: none; }
-.q { width: 100%; min-height: 40px; padding: 0 12px 0 38px; border: 1px solid #bdb9b5; border-radius: var(--r); background: var(--surface); color: var(--ink); transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
-.q:hover { border-color: #9c9699; }
-.q:focus-visible { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgb(94 27 49 / 0.2); }
+.q { width: 100%; min-height: 40px; padding: 0 12px 0 38px; border: 1px solid var(--line-field); border-radius: var(--r); background: var(--surface); color: var(--ink); }
+.q:hover { border-color: #8b999d; }
+.q:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(11 85 99 / 0.2); }
 .q::-webkit-search-cancel-button { display: none; }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto; }
-tbody tr { transition: background-color var(--t-fast) var(--ease); }
 tbody tr:hover { background: var(--surface-2); }
-tbody tr.on { background: var(--wine-tint); box-shadow: inset 3px 0 0 var(--wine); }
+tbody tr.on { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
 tbody tr.void .val, tbody tr.void .open { text-decoration: line-through; color: var(--void); }
 .open { border: 0; background: none; padding: 6px 4px; margin: -6px -4px; font: inherit; font-weight: 600; color: var(--ink); min-height: 32px; border-radius: var(--r-sm); }
 .open::after { content: ""; position: absolute; inset: 0; }
@@ -166,11 +167,11 @@ tbody tr { position: relative; }
 .emit small { color: var(--muted); font-size: 12px; }
 .dest { color: var(--muted); }
 .val { font-weight: 600; }
-.state { display: grid; gap: 10px; justify-items: start; padding: 36px 28px; background: var(--surface); border: 1px dashed #a69ea1; border-radius: var(--r); }
+.state { display: grid; gap: 10px; justify-items: start; padding: 36px 28px; background: var(--surface); border: 1px dashed var(--line-field); border-radius: var(--r); }
 .state p { color: var(--muted); max-width: 520px; }
 .body { color: var(--muted); margin-bottom: 18px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.veil { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 10px; background: rgb(42 12 23 / 0.82); color: #fff; font-size: 18px; font-weight: 600; pointer-events: none; }
+.veil { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 10px; background: rgb(20 33 38 / 0.82); color: #fff; font-size: 18px; font-weight: 600; pointer-events: none; }
 .veil-enter-active, .veil-leave-active { transition: opacity var(--t-fast) var(--ease); }
 .veil-enter-from, .veil-leave-to { opacity: 0; }
 @media (max-width: 760px) {
@@ -182,7 +183,7 @@ tbody tr { position: relative; }
   .tbl thead { display: none; }
   .tbl, .tbl tbody { display: block; }
   tbody tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "emit val" "num status"; gap: 6px 12px; align-items: center; padding: 12px 14px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
-  tbody tr.on { box-shadow: inset 3px 0 0 var(--wine); }
+  tbody tr.on { box-shadow: inset 3px 0 0 var(--accent); }
   tbody td { display: block; padding: 0; border: 0; }
   td.emit { grid-area: emit; } td.val { grid-area: val; text-align: right; }
   td:first-child { grid-area: num; } td:nth-child(5) { grid-area: status; justify-self: end; }

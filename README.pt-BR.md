@@ -19,13 +19,15 @@ XML de NF-e aberto como folha conferida. Importe o lote do mês e cada nota most
 - Relatório de impostos do filtro atual (ICMS, IPI, PIS, COFINS, frete, desconto) por emitente, status e CFOP.
 - Exportação de notas ou itens (CSV/JSON) e backup JSON com o XML original.
 - Conta, empresa (CNPJ validado, logo com upload), planos com limite mensal de notas, checkout Mercado Pago/Stripe em 1 a 12 vezes ou parcial, webhooks assinados, recuperação de senha por SMTP.
-- Interface em português, inglês e espanhol.
+- Tela de planos: trocar de plano, pagar o restante, baixar recibo e cancelar o pedido.
+- Com credencial de teste (`sk_test_`/`pk_test_` ou `TEST-`), um aviso ensina a simular o pagamento antes de abrir o checkout. O servidor envia só um booleano.
+- Interface em inglês (padrão), português e espanhol, inclusive os erros da API.
 
 Os emitentes dos filtros e do relatório são derivados dos XMLs importados e não têm imagem; só a empresa da conta tem logo.
 
 ## Stack
 
-Vue 3 + Vite + TypeScript, Hono no Node 24, `node:sqlite`, `fast-xml-parser`, `lucide-vue-next`, Schibsted Grotesk e JetBrains Mono embutidas (sem CDN). Um processo serve a API e o cliente compilado.
+Vue 3 + Vite + TypeScript, Hono no Node 24, `node:sqlite`, `fast-xml-parser`, `unplugin-icons` (MingCute), EB Garamond, Figtree e Space Mono embutidas (sem CDN). Um processo serve a API e o cliente compilado.
 
 ## Rodar
 

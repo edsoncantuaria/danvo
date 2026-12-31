@@ -19,13 +19,15 @@ Brazilian NF-e XML files opened as a checked fiscal sheet. Import the month's XM
 - Tax report for the current filter (ICMS, IPI, PIS, COFINS, freight, discount) by issuer, status and CFOP.
 - Export of invoices or items (CSV/JSON) and a JSON backup with the original XML.
 - Account, company (CNPJ validated, logo upload), plans with a monthly invoice limit, Mercado Pago/Stripe checkout in 1-12 installments or partial payment, signed webhooks, SMTP password recovery.
-- Interface in Portuguese, English and Spanish.
+- Plans screen: change plan, pay the remainder, download a receipt and cancel an order.
+- With a test credential (`sk_test_`/`pk_test_` or `TEST-`), a notice explains how to simulate the payment before the checkout opens. The server sends only a boolean.
+- Interface in English (default), Portuguese and Spanish, API errors included.
 
 Issuers shown in filters and in the report are derived from the imported XML files. They carry no image, so only the company (the account's own) has a logo.
 
 ## Stack
 
-Vue 3 + Vite + TypeScript, Hono on Node 24, `node:sqlite`, `fast-xml-parser`, `lucide-vue-next`, Schibsted Grotesk and JetBrains Mono embedded (no CDN). One process serves the API and the built client.
+Vue 3 + Vite + TypeScript, Hono on Node 24, `node:sqlite`, `fast-xml-parser`, `unplugin-icons` (MingCute), EB Garamond, Figtree and Space Mono embedded (no CDN). One process serves the API and the built client.
 
 ## Run
 

@@ -29,6 +29,8 @@ export interface NotesPage {
   totals: { count: number; totalCents: number }; usage: { used: number; limit: number; plan: string };
 }
 
+export interface CheckoutBody { plan?: string; provider: string; installments: number; payNowCents?: number; subscriptionId?: number }
+
 export class ApiError extends Error {
   code: string;
   constructor(code: string) { super(code); this.code = code; }
@@ -64,7 +66,10 @@ export const api = {
   archiveNote: (id: number) => request<{ ok: boolean }>(`/api/notes/${id}`, { method: "DELETE" }),
   restoreNote: (id: number) => request<{ ok: boolean }>(`/api/notes/${id}/restore`, { method: "POST" }),
   report: (companyId: number, params: URLSearchParams) => request<Report>(`/api/companies/${companyId}/report?${params.toString()}`),
-  billing: () => request<{ plan: string; subscriptions: Subscription[]; providers: { stripe: boolean; mercadopago: boolean } }>("/api/billing"),
-  checkout: (body: { plan?: string; provider: string; installments: number; payNowCents?: number; subscriptionId?: number }) =>
-    request<{ url: string; subscriptionId: number; amountCents: number }>("/api/billing/checkout", json(body)),
+  billing: () => request<{
+    plan: string; subscriptions: Subscription[];
+    providers: { stripe: boolean; mercadopago: boolean }; testMode: { stripe: boolean; mercadopago: boolean };
+  }>("/api/billing"),
+  cancelSubscription: (id: number) => request<{ ok: boolean; plan: string }>(`/api/billing/subscriptions/${id}/cancel`, { method: "POST" }),
+  checkout: (body: CheckoutBody) => request<{ url: string; subscriptionId: number; amountCents: number }>("/api/billing/checkout", json(body)),
 };

@@ -10,6 +10,14 @@ import { currentUser } from "./session.js";
 
 export const billing = new Hono();
 
+/** Só booleanos saem daqui: a tela avisa como simular o pagamento quando a credencial é de teste. */
+function testMode() {
+  return {
+    stripe: /^(sk|pk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? ""),
+    mercadopago: (process.env.MERCADO_PAGO_ACCESS_TOKEN ?? "").startsWith("TEST-"),
+  };
+}
+
 billing.get("/api/billing", (c) => {
   const user = currentUser(c);
   if (!user) return c.json({ error: "unauthorized" }, 401);
@@ -18,6 +26,7 @@ billing.get("/api/billing", (c) => {
   return c.json({
     plan: user.plan, subscriptions: subs,
     providers: { stripe: Boolean(process.env.STRIPE_SECRET_KEY), mercadopago: Boolean(process.env.MERCADO_PAGO_ACCESS_TOKEN) },
+    testMode: testMode(),
   });
 });
 
@@ -31,7 +40,7 @@ billing.post("/api/billing/checkout", async (c) => {
   let amount: number;
   if (body.subscriptionId) {
     sub = one<SubscriptionRow>("SELECT * FROM subscriptions WHERE id = ? AND user_id = ?", body.subscriptionId, user.id);
-    if (!sub || sub.paid_cents >= sub.total_cents) return c.json({ error: "nothing-due" }, 400);
+    if (!sub || sub.status === "canceled" || sub.paid_cents >= sub.total_cents) return c.json({ error: "nothing-due" }, 400);
     amount = Math.min(body.payNowCents ?? sub.total_cents - sub.paid_cents, sub.total_cents - sub.paid_cents);
   } else {
     const plan = planById(body.plan ?? "");
@@ -54,11 +63,28 @@ billing.post("/api/billing/checkout", async (c) => {
   }
 });
 
+/** Encerra o pedido; o plano da conta volta ao último pedido quitado que sobrar, ou ao Livre. Sem estorno. */
+billing.post("/api/billing/subscriptions/:id/cancel", (c) => {
+  const user = currentUser(c);
+  if (!user) return c.json({ error: "unauthorized" }, 401);
+  const sub = one<SubscriptionRow>("SELECT * FROM subscriptions WHERE id = ? AND user_id = ?", Number(c.req.param("id")), user.id);
+  if (!sub || sub.status === "canceled") return c.json({ error: "not-found" }, 404);
+  run("UPDATE subscriptions SET status = 'canceled' WHERE id = ?", sub.id);
+  let plan = user.plan;
+  if (sub.status === "paid") {
+    plan = one<SubscriptionRow>("SELECT * FROM subscriptions WHERE user_id = ? AND status = 'paid' ORDER BY id DESC", user.id)?.plan ?? "free";
+    run("UPDATE users SET plan = ? WHERE id = ?", plan, user.id);
+  }
+  return c.json({ ok: true, plan });
+});
+
 function applyPayment(reference: string, amountCents: number): void {
   const match = /^danvo-sub-(\d+)-(\d+)$/.exec(reference);
   if (!match) return;
   const sub = one<SubscriptionRow>("SELECT * FROM subscriptions WHERE id = ?", Number(match[1]));
   if (!sub) return;
+  // reentrega de um pedido já quitado e depois cancelado não reativa o plano
+  if (sub.status === "canceled" && sub.paid_cents >= sub.total_cents) return;
   const paid = Math.min(sub.total_cents, sub.paid_cents + amountCents);
   const status = paid >= sub.total_cents ? "paid" : "partial";
   run("UPDATE subscriptions SET paid_cents = ?, status = ? WHERE id = ?", paid, status, sub.id);

@@ -24,7 +24,7 @@ function go() { exportFile(effectiveFormat.value, kind.value); emit("close"); }
         <span><strong>{{ k.label }}</strong><small>{{ k.hint }}</small></span>
       </label>
     </div>
-    <div v-if="kind !== 'backup'" class="seg" role="radiogroup" aria-label="Formato">
+    <div v-if="kind !== 'backup'" class="seg" role="radiogroup" :aria-label="t.format">
       <label v-for="f in ['csv', 'json']" :key="f" :class="{ on: format === f }">
         <input v-model="format" type="radio" name="fmt" :value="f" class="sr-only">{{ f.toUpperCase() }}
       </label>
@@ -38,18 +38,18 @@ function go() { exportFile(effectiveFormat.value, kind.value); emit("close"); }
 </template>
 <style scoped>
 .radios { display: grid; gap: 8px; margin-bottom: 14px; }
-.radio { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
-.radio:hover { border-color: #9c9699; }
-.radio.on { border-color: var(--wine); background: var(--wine-tint); }
-.radio:has(:focus-visible) { outline: 2px solid var(--wine); outline-offset: 2px; }
-.dot { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 1.5px solid #8a8184; display: grid; place-items: center; }
-.radio.on .dot { border-color: var(--wine); }
-.radio.on .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--wine); }
+.radio { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
+.radio:hover { border-color: #8b999d; }
+.radio.on { border-color: var(--accent); background: var(--accent-tint); }
+.radio:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 1.5px solid #7b888c; display: grid; place-items: center; }
+.radio.on .dot { border-color: var(--accent); }
+.radio.on .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin-bottom: 12px; }
 .seg label { min-width: 72px; min-height: 40px; display: grid; place-items: center; font-weight: 500; cursor: pointer; }
-.seg label.on { background: var(--wine); color: #fff; }
-.seg label:has(:focus-visible) { outline: 2px solid var(--wine); outline-offset: -2px; }
+.seg label.on { background: var(--accent); color: #fff; }
+.seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 .note { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; }
 </style>

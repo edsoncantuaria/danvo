@@ -1,6 +1,7 @@
 import { chromium } from "@playwright/test";
+import { DatabaseSync } from "node:sqlite";
 import { spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const PORT = 8894;
@@ -12,7 +13,8 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(join("docs", "assets"), { recursive: true });
 
 const server = spawn("node", ["--import", "tsx", "server/index.ts"], {
-  env: { ...process.env, PORT: String(PORT), DANVO_DB: dbFile },
+  // credencial falsa de teste: mostra o aviso de pagamento sem falar com o provedor
+  env: { ...process.env, PORT: String(PORT), DANVO_DB: dbFile, STRIPE_SECRET_KEY: "", MERCADO_PAGO_ACCESS_TOKEN: "TEST-capturas" },
   stdio: "ignore",
 });
 
@@ -35,7 +37,7 @@ function makeLogo() {
     for (let x = 0; x < size; x += 1) {
       const bar = x > 34 && x < 126 && y > 96 && y < 128 && ((x - 34) % 12) < 6;
       const sheet = x > 34 && x < 126 && y > 24 && y < 136;
-      const [r, g, b] = bar ? [42, 12, 23] : sheet ? [255, 255, 255] : [94, 27, 49];
+      const [r, g, b] = bar ? [20, 33, 38] : sheet ? [255, 255, 255] : [11, 85, 99];
       row.set([r, g, b, 255], 1 + x * 4);
     }
     rows.push(row);
@@ -58,25 +60,17 @@ function makeLogo() {
     chunk("IHDR", ihdr), chunk("IDAT", deflateSync(Buffer.concat(rows))), chunk("IEND", Buffer.alloc(0)),
   ]);
 }
-const PNG_1PX = makeLogo();
 
 try {
   await waitHealth();
   const browser = await chromium.launch();
   const fx = (name) => join(process.cwd(), "test", "fixtures", name);
-  const shot = (page, name) => page.screenshot({ path: join(OUT, `${name}.png`) });
-
-  for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: width < 800 ? 844 : 900 } });
-    await page.goto(base);
-    await page.waitForTimeout(2400);
-    await shot(page, width === 1440 ? "landing-inicial-1440" : "landing-390");
-    if (width === 1440) {
-      await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(1500); await shot(page, "landing-meio-1440");
-      await page.evaluate(() => window.scrollTo(0, 99999)); await page.waitForTimeout(1200); await shot(page, "landing-fim-1440");
-    }
-    await page.close();
-  }
+  const shot = async (page, name, fullPage = false) => {
+    await page.waitForTimeout(450);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (overflow > 0) throw new Error(`${name}: rolagem lateral de ${overflow}px`);
+    await page.screenshot({ path: join(OUT, `${name}.png`), fullPage });
+  };
 
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await og.goto(base);
@@ -84,64 +78,74 @@ try {
   await og.screenshot({ path: join("public", "og.png") });
   await og.close();
 
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(base);
-  await page.getByRole("button", { name: /Importar XMLs/ }).first().click();
-  await page.waitForTimeout(300);
-  await shot(page, "acesso-1440");
-  await page.getByLabel("Nome", { exact: true }).fill("Contadora Exemplo");
-  await page.getByLabel("E-mail", { exact: true }).fill("capturas@danvo.example.com");
-  await page.getByLabel("Senha", { exact: true }).fill("senha-forte-123");
-  await page.getByRole("button", { name: /Criar conta e importar XML/ }).click();
-  await page.getByRole("heading", { name: "Empresa", exact: true }).waitFor();
-  await page.getByLabel("Nome da empresa").fill("Escritório Exemplo Contábil");
-  await page.getByLabel("CNPJ", { exact: true }).fill("11222333000181");
-  writeFileSync("/tmp/danvo-logo.png", PNG_1PX);
-  await page.locator('input[type="file"]').first().setInputFiles("/tmp/danvo-logo.png");
-  await page.waitForTimeout(300);
-  await shot(page, "empresa-1440");
-  await page.getByRole("button", { name: "Cadastrar empresa" }).click();
-  await page.getByRole("heading", { name: "Notas" }).waitFor();
-  await page.waitForTimeout(600);
-  await shot(page, "importacao-vazia-1440");
-  await page.locator('input[type="file"]').first().setInputFiles([
-    fx("nfe-1042.xml"), fx("nfe-87.xml"), fx("evento-cancelamento-87.xml"),
-  ]);
-  await page.getByRole("table").waitFor();
-  await page.waitForTimeout(500);
-  await shot(page, "sistema-1440");
-  await page.getByRole("button", { name: /NF-e 1042/ }).click();
-  await page.waitForTimeout(2600);
-  await shot(page, "folha-1440");
-  await page.getByRole("tab", { name: "Impostos" }).click(); await page.waitForTimeout(400); await shot(page, "folha-impostos-1440");
-  await page.getByRole("tab", { name: "Fiscal" }).click(); await page.waitForTimeout(400); await shot(page, "folha-fiscal-1440");
-  await page.getByRole("button", { name: "Fechar folha" }).click();
-  await page.getByRole("button", { name: "Filtros" }).click(); await page.waitForTimeout(250); await shot(page, "filtros-1440");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Exportar lista" }).click(); await page.waitForTimeout(250); await shot(page, "exportacao-1440");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Relatório" }).first().click();
-  await page.getByRole("heading", { name: /Relatório do período/ }).waitFor();
-  await page.waitForTimeout(400);
-  await shot(page, "relatorio-1440");
-  await page.getByRole("button", { name: "Recolher menu" }).click(); await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "Notas" }).first().click();
-  await page.waitForTimeout(500); await shot(page, "sistema-menu-recolhido-1440");
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(500);
-  await shot(page, "sistema-390");
-  await page.getByRole("button", { name: /NF-e 1042/ }).click();
-  await page.waitForTimeout(2600);
-  await shot(page, "folha-390");
-  await page.getByRole("button", { name: "Fechar folha" }).click();
-  await page.getByRole("button", { name: "Relatório" }).last().click();
-  await page.waitForTimeout(500);
-  await shot(page, "relatorio-390");
-  await browser.close();
-  for (const name of ["landing-inicial-1440", "sistema-1440", "folha-1440", "relatorio-1440", "folha-390"]) {
-    copyFileSync(join(OUT, `${name}.png`), join("docs", "assets", `${name}.png`));
+  // conta e dados de exemplo, criados uma vez
+  const account = { name: "Contadora Exemplo", email: "capturas@danvo.example.com", password: "senha-forte-123" };
+  const seed = await browser.newContext({ baseURL: base });
+  await seed.request.post("/api/auth/register", { data: account });
+  const created = await seed.request.post("/api/companies", { multipart: {
+    name: "Escritório Exemplo Contábil", cnpj: "11222333000181", logo: { name: "logo.png", mimeType: "image/png", buffer: makeLogo() },
+  } });
+  const companyId = (await created.json()).company.id;
+  for (const name of ["nfe-1042.xml", "nfe-87.xml", "evento-cancelamento-87.xml"]) {
+    await seed.request.post(`/api/companies/${companyId}/import`, { multipart: { files: { name, mimeType: "text/xml", buffer: readFileSync(fx(name)) } } });
   }
+  const db = new DatabaseSync(dbFile);
+  db.prepare("INSERT INTO subscriptions (user_id, plan, status, provider, installments, total_cents, paid_cents, created_at) VALUES (1, 'essencial', 'partial', 'mercadopago', 3, 34800, 17400, ?)").run(new Date().toISOString());
+  db.close();
+  await seed.close();
+
+  const words = {
+    en: { login: "Sign in", account: "Account menu", plans: "Plans and account", report: "Report", company: "Company", menu: "Open menu", close: "Close sheet", nav: "Main navigation", subscribe: "Subscribe" },
+    pt: { login: "Entrar", account: "Menu da conta", plans: "Planos e conta", report: "Relatório", company: "Empresa", menu: "Abrir menu", close: "Fechar folha", nav: "Navegação principal", subscribe: "Contratar plano" },
+    es: { login: "Entrar", account: "Menú de la cuenta", plans: "Planes y cuenta", report: "Informe", company: "Empresa", menu: "Abrir menú", close: "Cerrar hoja", nav: "Navegación principal", subscribe: "Contratar plan" },
+  };
+  for (const [locale, w] of Object.entries(words)) {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const tagName = `${locale}-${width}`;
+      const ctx = await browser.newContext({ viewport: { width, height } });
+      await ctx.addInitScript((value) => localStorage.setItem("danvo-locale", value), locale);
+      const page = await ctx.newPage();
+      await page.goto(base);
+      await page.waitForTimeout(2000);
+      await shot(page, `landing-${tagName}`, true);
+      await page.getByRole("button", { name: w.login, exact: true }).click();
+      await shot(page, `login-${tagName}`);
+      await page.locator('input[type="email"]').fill(account.email);
+      await page.locator("#pw").fill(account.password);
+      await page.locator('form button[type="submit"]').click();
+      await page.getByRole("button", { name: /NF-e 1042/ }).waitFor();
+      await shot(page, `notas-${tagName}`);
+      await page.getByRole("button", { name: /NF-e 1042/ }).click();
+      await page.waitForTimeout(2200);
+      await shot(page, `folha-${tagName}`);
+      await page.getByRole("button", { name: w.close }).click();
+      const open = async (name) => {
+        if (width < 761) {
+          await page.getByRole("button", { name: w.menu }).click();
+          await page.getByRole("dialog", { name: w.nav }).getByRole("button", { name }).click();
+        } else await page.getByRole("navigation", { name: w.nav }).getByRole("button", { name }).click();
+        await page.evaluate(() => window.scrollTo(0, 0));
+      };
+      await open(w.report);
+      await page.locator(".big").waitFor();
+      await shot(page, `relatorio-${tagName}`, true);
+      await open(w.company);
+      await shot(page, `empresa-${tagName}`, true);
+      await page.getByRole("button", { name: w.account }).click();
+      await page.getByRole("menuitem", { name: w.plans }).click();
+      await page.locator(".subs").waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot(page, `planos-${tagName}`, true);
+      await page.getByRole("button", { name: w.subscribe, exact: true }).click();
+      await shot(page, `pagamento-teste-${tagName}`);
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  const assets = { "landing-inicial-1440": "landing-en-1440", "sistema-1440": "notas-en-1440", "folha-1440": "folha-en-1440", "relatorio-1440": "relatorio-en-1440", "folha-390": "folha-en-390" };
+  for (const [target, source] of Object.entries(assets)) copyFileSync(join(OUT, `${source}.png`), join("docs", "assets", `${target}.png`));
+  copyFileSync(join(OUT, "landing-pt-1440.png"), join(OUT, "landing-1440.png"));
+  copyFileSync(join(OUT, "landing-pt-390.png"), join(OUT, "landing-390.png"));
   process.stdout.write("screenshots done\n");
 } finally {
   server.kill();

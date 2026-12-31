@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { app } from "../server/app";
@@ -116,6 +117,41 @@ describe("fluxo completo da API", () => {
     expect(subs[0]?.paidCents).toBe(0);
   });
 
+  it("modo de teste expõe só booleanos, nunca a credencial", async () => {
+    type Billing = { testMode: { stripe: boolean; mercadopago: boolean } };
+    const read = async () => (await call("/api/billing")).body as unknown as Billing;
+    try {
+      process.env.STRIPE_SECRET_KEY = "sk_live_exemplo";
+      process.env.MERCADO_PAGO_ACCESS_TOKEN = "APP_USR-exemplo";
+      expect((await read()).testMode).toEqual({ stripe: false, mercadopago: false });
+      process.env.STRIPE_SECRET_KEY = "sk_test_exemplo";
+      process.env.MERCADO_PAGO_ACCESS_TOKEN = "TEST-exemplo";
+      expect((await read()).testMode).toEqual({ stripe: true, mercadopago: true });
+      expect(JSON.stringify(await read())).not.toContain("exemplo");
+    } finally {
+      delete process.env.STRIPE_SECRET_KEY;
+      delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
+    }
+  });
+
+  it("cancelar encerra o pedido, é só do dono e não aceita pagar depois", async () => {
+    const subs = (await call("/api/billing")).body["subscriptions"] as { id: number }[];
+    const id = subs[0]?.id as number;
+    const owner = cookie;
+    cookie = "";
+    await call("/api/auth/register", jsonInit({ name: "Conta C", email: "c@danvo.example.com", password: "senha-forte-789" }));
+    expect((await call(`/api/billing/subscriptions/${id}/cancel`, { method: "POST" })).status).toBe(404);
+    cookie = owner;
+    const done = await call(`/api/billing/subscriptions/${id}/cancel`, { method: "POST" });
+    expect(done.status).toBe(200);
+    expect(done.body["plan"]).toBe("free");
+    const after = (await call("/api/billing")).body["subscriptions"] as { id: number; status: string }[];
+    expect(after.find((s) => s.id === id)?.status).toBe("canceled");
+    const pay = await call("/api/billing/checkout", jsonInit({ subscriptionId: id, provider: "stripe" }));
+    expect(pay.body["error"]).toBe("nothing-due");
+    expect((await call(`/api/billing/subscriptions/${id}/cancel`, { method: "POST" })).status).toBe(404);
+  });
+
   it("webhook com assinatura inválida é recusado e rota protegida exige sessão", async () => {
     const hook = await app.request("/api/webhooks/stripe", {
       method: "POST", headers: { "stripe-signature": "t=1,v1=deadbeef" }, body: "{}",
@@ -187,6 +223,28 @@ describe("fluxo completo da API", () => {
     expect(res.headers.get("set-cookie")).toMatch(/Secure/i);
     const plain = await app.request("/api/auth/login", jsonInit({ email: "teste@danvo.example.com", password: "senha-forte-123" }));
     expect(plain.headers.get("set-cookie") ?? "").not.toMatch(/Secure/i);
+  });
+
+  it("cancelar um plano quitado volta ao Livre e a reentrega do aviso não o reativa", async () => {
+    const created = await call("/api/billing/checkout", jsonInit({ plan: "essencial", provider: "stripe" }));
+    expect(created.status).toBe(503);
+    const id = ((await call("/api/billing")).body["subscriptions"] as { id: number }[])[0]?.id as number;
+    process.env.STRIPE_WEBHOOK_SECRET = "segredo-exemplo";
+    const notify = async () => {
+      const payload = JSON.stringify({ type: "checkout.session.completed", data: { object: { client_reference_id: `danvo-sub-${id}-34800`, amount_total: 34800 } } });
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = createHmac("sha256", "segredo-exemplo").update(`${ts}.${payload}`).digest("hex");
+      return app.request("/api/webhooks/stripe", { method: "POST", headers: { "stripe-signature": `t=${ts},v1=${sig}` }, body: payload });
+    };
+    try {
+      expect((await notify()).status).toBe(200);
+      expect((await call("/api/billing")).body["plan"]).toBe("essencial");
+      expect((await call(`/api/billing/subscriptions/${id}/cancel`, { method: "POST" })).body["plan"]).toBe("free");
+      expect((await notify()).status).toBe(200);
+      expect((await call("/api/billing")).body["plan"]).toBe("free");
+    } finally {
+      delete process.env.STRIPE_WEBHOOK_SECRET;
+    }
   });
 
   it("assinatura do webhook de saída é HMAC-SHA256 de timestamp.corpo", () => {

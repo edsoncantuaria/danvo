@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ListFilter } from "lucide-vue-next";
+import IconListFilter from "~icons/mingcute/filter-line";
 import { t } from "../i18n";
 import { clearFilters, emitters, filters, hasFilters } from "../store";
 import CalendarField from "./CalendarField.vue";
@@ -26,7 +26,7 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
 <template>
   <div ref="root" class="fp" @focusout="onFocusOut" @keydown.esc="open = false">
     <button type="button" class="btn btn-quiet" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
-      <ListFilter :size="16" :stroke-width="1.8" />{{ t.filters }}
+      <IconListFilter width="16" height="16" />{{ t.filters }}
     </button>
     <div v-if="open" class="pop box" role="dialog" :aria-label="t.filters">
       <Combobox v-model="filters.status" :options="statusOptions" :label="t.filterStatus" show-label />
@@ -44,5 +44,5 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
 .fp { position: relative; }
 .box { top: calc(100% + 6px); right: 0; width: 340px; padding: 16px; display: grid; gap: 14px; }
 .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 760px) { .box { position: fixed; left: 12px; right: 12px; top: auto; bottom: 76px; width: auto; max-height: 70dvh; overflow-y: auto; } }
+@media (max-width: 760px) { .box { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 70dvh; overflow-y: auto; } }
 </style>

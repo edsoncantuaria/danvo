@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { FileUp } from "lucide-vue-next";
+import IconFileUp from "~icons/mingcute/file-upload-line";
 import { t } from "../i18n";
 import { importing } from "../store";
 
@@ -23,7 +23,7 @@ function onDrop(e: DragEvent) {
 </script>
 <template>
   <div class="drop" :class="{ over }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
-    <FileUp :size="28" :stroke-width="1.5" class="ico" />
+    <IconFileUp width="28" height="28" class="ico" />
     <h3>{{ over ? t.dropRelease : t.dropTitle }}</h3>
     <p>{{ t.dropHint }}</p>
     <button type="button" class="btn btn-primary" :disabled="importing" @click="input?.click()">{{ importing ? t.importing : t.dropPick }}</button>
@@ -33,11 +33,11 @@ function onDrop(e: DragEvent) {
 <style scoped>
 .drop {
   display: grid; justify-items: center; gap: 10px; padding: 48px 24px; text-align: center;
-  border: 1.5px dashed #a69ea1; border-radius: var(--r); background: var(--surface);
-  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  border: 1.5px dashed var(--line-field); border-radius: var(--r); background: var(--surface);
+ 
 }
-.drop.over { border-color: var(--wine); background: var(--wine-tint); }
-.ico { color: var(--wine); }
+.drop.over { border-color: var(--accent); background: var(--accent-tint); }
+.ico { color: var(--accent); }
 h3 { font-size: 17px; }
 p { max-width: 420px; color: var(--muted); }
 .btn { margin-top: 6px; }

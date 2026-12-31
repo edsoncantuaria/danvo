@@ -11,14 +11,18 @@
 | Server split into `session`, `auth`, `billing`, `app`, `webhook` | `app.ts` had passed 500 lines with auth, billing and notes in one file. |
 | Optional signed `nfe.imported` webhook (`DANVO_WEBHOOK_*`) | Lets a billing or accounting app react to an import without Danvo knowing about it. |
 | Session cookie `Secure` when the request is https or `X-Forwarded-Proto: https` | Works behind a tunnel or proxy without a flag to remember. |
-| Icons only from `lucide-vue-next`; morphicons removed | State-change morphs are not needed here and icons must come from a package. |
+| Icons only from MingCute outline through `unplugin-icons` | One icon set, inlined at build time, no runtime library. |
+| Test-payment notice driven by booleans from `/api/billing` (`sk_test_`/`pk_test_`, `TEST-`) | The browser never sees a credential. |
+| Cancelling ends the order and, for a paid plan, returns to the previous paid plan or Livre; no automatic refund | There is no recurring charge to stop, and refunds happen at the provider. |
+| A payment confirmed after cancelling a not-fully-paid order reactivates it | Money received must not be left without the service. |
+| Receipt is a text file built in the browser from the recorded subscription | Localized, no new table, explicitly not a fiscal document. |
 | App state in `src/store.ts` instead of props drilled through `App.vue` | `App.vue` was 584 lines of state and markup. |
 
-## Identity (2026-12-21)
+## Identity (2026-12-31)
 
 - Name: Kevlo was rejected (domain taken, sounds like Kevlar/Kevo, close to Texlo); Danvo comes from DANFE and was approved.
-- Wine `#5E1B31` on deep wine `#2A0C17` only in the landing field, actions, focus and selection; the app is neutral stone `#E7E6E4` with white surfaces. Cancelled uses ink with strikethrough instead of red so the brand color never reads as an error.
-- Schibsted Grotesk (weight up to 600) for UI and JetBrains Mono for keys, numbers and codes.
-- Signature: one highlight slides between the nine fields of the access key and turns into the reading below it, ending on the check digit. Under `prefers-reduced-motion` the key shows already checked.
-- Navigation: light rail collapsible to icons (own tooltip, `aria-label`, persisted state), bottom bar and a top strip with language and sign-out on mobile. No counters in any menu.
-- Motion reference: designspells.com #350 (highlight that moves and becomes the next element), translated to `transform` on a single element.
+- Petrol blue `#0B5563` over cold paper `#F4F6F6`, ink `#142126`, radius 3-4px. Cancelled uses ink with strikethrough instead of red.
+- EB Garamond for titles, Figtree for text, Space Mono for the access key and values.
+- Signature: the nine blocks of the access key enter in sequence (140ms apart) and the checked digit appears by opacity. Only `transform` and `opacity`; `prefers-reduced-motion` shows the final state.
+- Navigation: light top bar (Invoices, Report, Company), plans and account in the avatar menu, drawer on mobile, no bottom bar.
+- Interface defaults to English; Portuguese and Spanish are a choice kept in the browser.

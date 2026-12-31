@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-vue-next";
+import IconCalendarDays from "~icons/mingcute/calendar-line";
+import IconChevronLeft from "~icons/mingcute/left-line";
+import IconChevronRight from "~icons/mingcute/right-line";
+import IconX from "~icons/mingcute/close-line";
 import { t, tag } from "../i18n";
 
 const props = defineProps<{ label: string; modelValue: string }>();
@@ -30,13 +33,13 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
     <span class="lbl">{{ label }}</span>
     <button type="button" class="trigger" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
       <span :class="{ empty: !modelValue }">{{ shown }}</span>
-      <CalendarDays :size="16" :stroke-width="1.8" />
+      <IconCalendarDays width="16" height="16" />
     </button>
     <div v-if="open" class="pop box" role="dialog" :aria-label="label">
       <div class="head">
-        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.previousMonth" @click="move(-1)"><ChevronLeft :size="18" :stroke-width="1.8" /></button>
+        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.previousMonth" @click="move(-1)"><IconChevronLeft width="18" height="18" /></button>
         <strong>{{ monthLabel }}</strong>
-        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.nextMonth" @click="move(1)"><ChevronRight :size="18" :stroke-width="1.8" /></button>
+        <button type="button" class="btn btn-ghost btn-icon nav" :aria-label="t.nextMonth" @click="move(1)"><IconChevronRight width="18" height="18" /></button>
       </div>
       <div class="grid">
         <span v-for="(w, i) in weekdays" :key="`w${i}`" class="wd" aria-hidden="true">{{ w }}</span>
@@ -45,7 +48,7 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
           <button v-else type="button" :class="{ active: day === modelValue }" :aria-pressed="day === modelValue" @click="pick(day)">{{ Number(day.slice(8)) }}</button>
         </template>
       </div>
-      <button v-if="modelValue" type="button" class="btn btn-quiet clear" @click="emit('update:modelValue', ''); open = false"><X :size="15" :stroke-width="1.8" />{{ t.clearDate }}</button>
+      <button v-if="modelValue" type="button" class="btn btn-quiet clear" @click="emit('update:modelValue', ''); open = false"><IconX width="15" height="15" />{{ t.clearDate }}</button>
     </div>
   </div>
 </template>
@@ -54,11 +57,11 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
 .lbl { font-size: 13px; font-weight: 500; }
 .trigger {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px;
-  background: var(--surface); border: 1px solid #bdb9b5; border-radius: var(--r); font-weight: 500;
+  background: var(--surface); border: 1px solid var(--line-field); border-radius: var(--r); font-weight: 500;
 }
-.trigger:hover { border-color: #9c9699; }
-.trigger:focus-visible, .trigger[aria-expanded="true"] { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgb(94 27 49 / 0.2); }
-.empty { color: #8a8184; font-weight: 400; }
+.trigger:hover { border-color: #8b999d; }
+.trigger:focus-visible, .trigger[aria-expanded="true"] { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(11 85 99 / 0.2); }
+.empty { color: #7b888c; font-weight: 400; }
 .box { top: calc(100% + 4px); left: 0; width: 288px; padding: 12px; }
 .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; text-transform: capitalize; }
 .nav { min-height: 36px; width: 36px; }
@@ -66,6 +69,6 @@ function onFocusOut(e: FocusEvent) { if (!root.value?.contains(e.relatedTarget a
 .wd { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
 .grid button { min-height: 36px; border: 0; border-radius: var(--r-sm); background: none; font-weight: 500; }
 .grid button:hover { background: var(--surface-2); }
-.grid button.active { background: var(--wine); color: #fff; font-weight: 600; }
+.grid button.active { background: var(--accent); color: #fff; font-weight: 600; }
 .clear { width: 100%; margin-top: 8px; min-height: 36px; }
 </style>

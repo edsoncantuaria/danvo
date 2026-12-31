@@ -4,37 +4,37 @@
   "antes": "Kevlo (reprovado em 21/12/2026: kevlo.com.br ocupado, soa como Kevlar/Kevo, proximidade com Texlo)",
   "descricao": "Importação de XML de NF-e em lote, leitura em folha com a chave de acesso decodificada campo a campo, código de barras da chave, busca, relatório de impostos por emitente/status/CFOP e exportação.",
   "paleta": [
-    "#2A0C17 campo-borgonha-profundo (landing)",
-    "#5E1B31 borgonha (ação, foco, seleção)",
-    "#E7E6E4 fundo-pedra",
+    "#0B5563 azul-petróleo (ação, foco, seleção, dígito verificador)",
+    "#F4F6F6 papel-frio (fundo)",
     "#FFFFFF superfície",
-    "#1C1618 tinta",
+    "#142126 tinta",
     "#17653F autorizada",
-    "#4A3B40 cancelada (tinta, riscada)",
+    "#3F4B50 cancelada (tinta, riscada)",
     "#86560A denegada",
     "#4F5E69 aguardando"
   ],
   "fontes": [
-    "Schibsted Grotesk (variável, UI e títulos, peso máx. 600)",
-    "JetBrains Mono (variável, chave, números e códigos)"
+    "EB Garamond (variável, títulos)",
+    "Figtree (variável, texto)",
+    "Space Mono 400/700 (chave de acesso e valores)"
   ],
   "fingerprint_6_dimensoes": {
-    "layout": "landing assimétrica 5/7 sobre campo borgonha com a folha real do produto como único protagonista, depois trilho vertical de passos que se desenha e relatório somado; app em tabela de livro com a folha em gaveta de 800px",
-    "tipografia": "Schibsted Grotesk + JetBrains Mono; chave de acesso em mono segmentada",
-    "cor_campo": "borgonha profundo #2A0C17 na landing; app em pedra neutra com borgonha só em ação, foco e seleção",
-    "forma": "raio 4-6, linha fina, status por ícone+texto (cancelada riscada), sem selo nem carimbo",
-    "navegacao": "rail claro recolhível para ícones com tooltip próprio e estado persistido; barra inferior no celular; sem numeração",
-    "movimento": "destaque único que desliza entre os 9 campos da chave de acesso e vira a leitura, terminando no dígito verificador (referência: designspells nº 350, o destaque do dia que vira a barra de busca no One Year)"
+    "layout": "landing clara em uma coluna alinhada à esquerda; a chave de acesso de exemplo em largura total, em blocos rotulados; três pontos com filetes; app em tabela com a folha em gaveta",
+    "tipografia": "EB Garamond + Figtree + Space Mono",
+    "cor_campo": "papel frio #F4F6F6 com azul-petróleo #0B5563 só como acento",
+    "forma": "raio 3-4, filetes de 1px, ícones MingCute outline, status por ícone+texto",
+    "navegacao": "barra superior clara (Invoices, Report, Company), planos e conta no menu do avatar; gaveta no celular, sem barra inferior",
+    "movimento": "os nove blocos da chave entram em sequência a cada 140ms e o dígito conferido aparece por opacity"
   },
-  "navegacao": "rail recolhível (ícones) + tabela de notas + gaveta da folha; barra inferior no celular",
+  "navegacao": "barra superior clara + menu do avatar; gaveta lateral no celular",
   "anti_padrao": [
     "pilha de folhas com carimbo rotacionado",
-    "violeta-magenta/rosa",
-    "topbar saturada",
-    "morphicons e SVG artesanal",
+    "barra inferior",
     "hero centralizado",
-    "grade de cards iguais"
+    "grade de cards iguais",
+    "ilustração gerada ou desenho no lugar de foto",
+    "transition: all"
   ],
-  "referencia_de_animacao": "designspells.com nº 350 (day highlight morphs into the search bar, One Year): um destaque que se move e se transforma na leitura",
-  "icone": "ScanBarcode (lucide) em quadrado borgonha raio 6"
+  "referencia_de_animacao": "sequência de leitura da própria chave (bloco a bloco, conferência por último)",
+  "icone": "MingCute barcode-scan (unplugin-icons) em quadrado azul-petróleo raio 6"
 }
